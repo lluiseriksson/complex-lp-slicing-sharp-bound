@@ -1,0 +1,833 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\erfc}{erfc}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\phit}{\widetilde{\varphi}}
+\newcommand{\CCp}{C_{\CC}(p)}
+
+\title{Sharp Dimension-Free Maximal Complex Hyperplane Sections of Complex $\ell_p^n$ Balls for All $p > 2$}
+\author{Lluis Eriksson}
+\date{December 16, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $B_p^n(\CC) = \{z \in \CC^n : \sum_{j=1}^n |z_j|^p \le 1\}$ denote the unit ball of $\ell_p^n(\CC)$ for $p \in (0,\infty)$, with $B_\infty^n(\CC)$ denoting the complex polydisc, and for any unit vector $a \in S_{\CC}^{n-1}$ define the normalized complex hyperplane section volume
+\[
+A_{n,p}(a) := \frac{\vol_{2n-2}\!\bigl(B_p^n(\CC) \cap a^\perp\bigr)}{\vol_{2n-2}\!\bigl(B_p^{n-1}(\CC)\bigr)}.
+\]
+Meyer and Pajor (1988) and Koldobsky and Zymonopoulou (2003) determined the extremal sections for $0 < p \le 2$ and the minimal sections for $p > 2$, while Oleszkiewicz and Pe\l{}czy\'nski (2000) proved the sharp dimension-free upper bound $A_{n,\infty}(a) \le 2$ for the complex polydisc. We resolve the sharp dimension-free upper bound for all remaining exponents $p \in (2,\infty]$: for every $p \in (2,\infty]$, every integer $n \ge 2$, and every $a \in S_{\CC}^{n-1}$,
+\[
+A_{n,p}(a) \le \CCp := 2\,\frac{\Gamma(1+2/p)^2}{\Gamma(1+4/p)},
+\]
+with strict inequality $A_{n,p}(a) < \CCp$ whenever $p \in (2,\infty)$ is finite, and asymptotic sharpness $\lim_{n\to\infty} A_{n,p}(a^{(n)}) = \CCp$ along the main diagonal $a^{(n)} = n^{-1/2}(1,\dots,1)$. We also establish the complete phase structure of this constant: $p \mapsto \CCp$ increases strictly from $C_{\CC}(2)=1$ through $C_{\CC}(4)=\pi/2$ to $C_{\CC}(\infty)=2$; for every finite $p \in (2,\infty)$ the two-coordinate section satisfies $A_{n,p}(a^{(2)}) = 2^{1-2/p} < \CCp$ strictly, showing that $p=\infty$ is the unique exponent at which $a^{(2)}$ attains the dimension-free supremum; and $A_{n,p}(a^{(n)}) = \CCp\bigl(1 - \frac{2-\kappa_p}{2n} + O_p(n^{-2})\bigr)$ approaches $\CCp$ strictly from below, where $\kappa_p = \frac{\Gamma(6/p)\Gamma(2/p)}{\Gamma(4/p)^2} \in (\tfrac{4}{3},2)$ decreases strictly in $p$. The proof combines a geometric projection dichotomy, a Fourier reduction to a one-dimensional Bessel moment inequality $\Psi_p(s) < 1$ on $s \ge \CCp$, and a five-region analytic decomposition certified over the entire parameter domain without gaps by zero-float FLINT-Arb interval arithmetic together with a Lean~4.36.0 formalization of the structural and domain-coverage theorems.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+The study of extremal hyperplane sections of $\ell_p^n$ unit balls is a cornerstone of asymptotic convex geometry. In the real setting, Ball~\cite{Ball1986} proved that the maximal central hyperplane section of the unit cube $B_\infty^n(\RR)$ has volume $\sqrt{2}$, attained at the two-coordinate diagonal $(1,1,0,\dots,0)/\sqrt{2}$, while Meyer and Pajor~\cite{MeyerPajor1988} established that for $B_p^n(\RR)$ the coordinate hyperplane maximizes section volume for $1 \le p \le 2$ and minimizes it for $p > 2$. Remarkably, for real $B_p^n(\RR)$ with $p \in (2,\infty)$, no single simple family of directions maximizes section volume uniformly in $p$: Oleszkiewicz~\cite{Oleszkiewicz2003} showed that for $2 < p < p_0$ the main diagonal beats the two-coordinate diagonal, whereas for large finite $p$ the two-coordinate direction dominates, and determining the exact sharp dimension-free upper bound over all $p \in (2,\infty)$ remains delicate (see also Eskenazis, Nayar, and Tkocz~\cite{ENT2018} and K\"onig and Koldobsky~\cite{KonigKoldobsky2011}).
+
+In the complex setting, identify $\CC^n$ with $\RR^{2n}$ via its standard Euclidean structure, and for $p \in (0,\infty)$ define the complex $\ell_p^n$ unit ball
+\[
+B_p^n(\CC) := \biggl\{z = (z_1,\dots,z_n) \in \CC^n : \sum_{j=1}^n |z_j|^p \le 1\biggr\},
+\]
+together with the complex polydisc $B_\infty^n(\CC) := \{z \in \CC^n : \max_{1 \le j \le n} |z_j| \le 1\}$. For a complex unit vector $a = (a_1,\dots,a_n) \in S_{\CC}^{n-1}$ ($\sum_{j=1}^n |a_j|^2 = 1$), let $a^\perp := \{z \in \CC^n : \sum_{j=1}^n z_j \overline{a_j} = 0\}$ denote the orthogonal complex hyperplane (of real codimension $2$), and define the normalized section volume
+\begin{equation}\label{eq:Anp-def}
+A_{n,p}(a) := \frac{\vol_{2n-2}\!\bigl(B_p^n(\CC) \cap a^\perp\bigr)}{\vol_{2n-2}\!\bigl(B_p^{n-1}(\CC)\bigr)}.
+\end{equation}
+By invariance of $B_p^n(\CC)$ under coordinate permutations and coordinatewise phase rotations, $A_{n,p}(a)$ depends only on the non-increasing rearrangement of $(|a_1|,\dots,|a_n|)$, and $A_{n,p}(e_1) = 1$ for any standard basis vector $e_1$.
+
+Koldobsky and Zymonopoulou~\cite{KoldobskyZymonopoulou2003} extended Meyer and Pajor's theorem to $\CC^n$, proving that $A_{n,p}(a) \le 1$ for all $0 < p \le 2$ and $A_{n,p}(a) \ge 1$ for all $p > 2$. At the endpoint $p = \infty$, Oleszkiewicz and Pe\l{}czy\'nski~\cite{OleszkiewiczPelczynski2000} proved the complex analogue of Ball's cube slicing theorem:
+\begin{equation}\label{eq:OP}
+A_{n,\infty}(a) \le 2 \qquad \forall\, n \ge 2,\;\forall\, a \in S_{\CC}^{n-1},
+\end{equation}
+with equality attained at the two-coordinate diagonal $a^{(2)} = (1,1,0,\dots,0)/\sqrt{2}$ (and asymptotically along $a^{(n)} = n^{-1/2}(1,\dots,1)$). In contrast to the real case, Jakimiuk and K\"onig~\cite{JakimiukKonig2025} investigated the stability of~\eqref{eq:OP} for $B_p^n(\CC)$ with $p > 2$, showing that the two-coordinate diagonal $a^{(2)}$ remains locally maximal for large $p$ when $n \le c p$ but fails to be maximal for any fixed finite $p > 2$ once $n$ is sufficiently large, leaving open the global sharp dimension-free upper bound across the entire range $p \in (2,\infty)$.
+
+The purpose of this paper is to establish the exact sharp dimension-free upper bound on $A_{n,p}(a)$ for all $p \in (2,\infty]$, all $n \ge 2$, and all $a \in S_{\CC}^{n-1}$, together with its complete phase structure and second-order asymptotics. Define for $p \in (0,\infty)$
+\begin{equation}\label{eq:CCp-def}
+\CCp := 2\,\frac{\Gamma(1 + 2/p)^2}{\Gamma(1 + 4/p)}, \qquad C_{\CC}(\infty) := \lim_{p\to\infty}\CCp = 2,
+\end{equation}
+and denote the equal-weight $k$-coordinate unit vector by $a^{(k)} := k^{-1/2}(1,\dots,1,0,\dots,0) \in S_{\CC}^{n-1}$ ($2 \le k \le n$).
+
+\begin{theorem}[Sharp Dimension-Free Complex Slicing Bound]\label{thm:main}
+For every $p \in (2,\infty]$, every integer $n \ge 2$, and every unit vector $a \in S_{\CC}^{n-1}$,
+\begin{equation}\label{eq:main-bound}
+A_{n,p}(a) \le \CCp = 2\,\frac{\Gamma(1+2/p)^2}{\Gamma(1+4/p)}.
+\end{equation}
+Moreover:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Whenever $p \in (2,\infty)$ is finite, the inequality~\eqref{eq:main-bound} is strict: $A_{n,p}(a) < \CCp$ for every $n \ge 2$ and every $a \in S_{\CC}^{n-1}$.
+\item The constant $\CCp$ is sharp for every $p \in (2,\infty]$:
+\[
+\sup_{n \ge 2}\,\sup_{a \in S_{\CC}^{n-1}} A_{n,p}(a) = \lim_{n\to\infty} A_{n,p}\!\bigl(a^{(n)}\bigr) = \CCp.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Phase Structure, Strict Separation of $a^{(2)}$, and Second-Order Asymptotics]\label{thm:phase}
+Let $\CCp$ be defined by~\eqref{eq:CCp-def}, and for $p \in (0,\infty)$ set
+\[
+\kappa_p := \frac{\Gamma(6/p)\,\Gamma(2/p)}{\Gamma(4/p)^2}, \qquad \kappa_\infty := \lim_{p\to\infty} \kappa_p = \frac{4}{3}.
+\]
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The function $p \mapsto \CCp$ is strictly increasing on $(0,\infty)$, with special values $C_{\CC}(2) = 1$, $C_{\CC}(4) = \pi/2$, and $\lim_{p\to\infty} \CCp = 2$.
+\item For every $p \in (0,\infty)$ and every $n \ge 2$, the two-coordinate diagonal section equals $A_{n,p}(a^{(2)}) = 2^{1-2/p}$. For every finite $p \in (2,\infty)$ one has the strict inequality
+\[
+A_{n,p}\!\bigl(a^{(2)}\bigr) = 2^{1-2/p} < \CCp,
+\]
+whereas equality holds at the endpoints $p = 2$ and $p = \infty$. In particular, the polydisc $p = \infty$ is the unique exponent in $(2,\infty]$ at which a two-coordinate direction achieves the dimension-free supremum.
+\item The kurtosis ratio $p \mapsto \kappa_p$ is strictly decreasing on $(0,\infty)$, mapping $(2,\infty)$ bijectively onto $(\frac{4}{3},2)$. For every fixed $p \in (2,\infty)$,
+\begin{equation}\label{eq:asymp}
+A_{n,p}\!\bigl(a^{(n)}\bigr) = \CCp\left(1 - \frac{2 - \kappa_p}{2n} + O_p(n^{-2})\right) \qquad \text{as } n \to \infty.
+\end{equation}
+In particular, $A_{n,p}(a^{(n)})$ converges to $\CCp$ strictly from below as $n \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Structure of the Proof and Verification]
+After reducing Theorem~\ref{thm:main} via a two-case projection and H\"older argument (Proposition~\ref{prop:reduction}) to the one-dimensional Bessel moment inequality
+\begin{equation}\label{eq:master-Psi}
+\Psi_p(s) := s \int_0^\infty \bigl|\phit_p(2\sqrt{t})\bigr|^s\,dt < 1 \qquad \forall\, p \in (2,\infty),\;\forall\, s \ge \CCp
+\end{equation}
+(with $\Psi_\infty(s) \le 1$ for $s \ge 2$, and strict inequality for $s > 2$), we prove~\eqref{eq:master-Psi} over the entire unbounded domain $\{(p,s) : p \in (2,\infty],\, s \ge \CCp\}$ by partitioning it into five complementary regimes:
+\begin{itemize}[nosep]
+\item \textbf{Region~I (Near-Gaussian regime)}: $p \in (2, 2.003]$, $s \in [\CCp, 1.40]$ and $p \in (2, 2.03]$, $s \in [1.40, \infty)$, handled uniformly down to $p \to 2^+$ via the Karlin and Novikoff convex-order Laplace representation, Laguerre and Parseval identities, and Gautschi's gamma ratio bound.
+\item \textbf{Region~II (Sobolev and H\"older regime)}: $p \in [2.8, \infty)$, $s \in [\CCp, 2]$, handled by a three-line Plancherel Sobolev and H\"older inequality whose upper bound $H(p,s)$ is log-convex in $s \in (1,2]$, reducing $[ \CCp, 2 ]$ to its endpoints.
+\item \textbf{Region~III (Large-$p$ and polydisc regime)}: $p \in [10,\infty]$, $s \in [2,\infty)$, combining Sonine and P\'olya Bessel decay for $p = \infty$, scale-mixture Jensen domination, H\"older log-convexity bridges near $s = 2$, and a uniform Mill's ratio tail closure on $s \ge 4.5$.
+\item \textbf{Region~IVa (Intermediate $p$, $s \ge 2$)}: $p \in [2.03, 10]$, $s \in [2,\infty)$, closed uniformly in $s \ge 2$ by a one-dimensional Mill's ratio bound combined with an exact polynomial $L^2$ tail bound $T_2(p)$ and Bessel and Laplacian sidelobe decay.
+\item \textbf{Region~IVb (Transition regime)}: $p \in [2.003, 2.8]$, $s \in [\CCp, 2]$, closed by the exact Laplace convex-order gain together with a two-corner main-lobe and four-corner tail remainder bound.
+\end{itemize}
+Every finite-range enclosure is verified by a zero-float FLINT-Arb~\cite{FLINT} interval-arithmetic script (AST $(0,0,0)$: zero floating-point literals, zero \texttt{float()} calls, zero floating-point library imports), while the geometric dichotomy, algebraic monotonicity and Mill's ratio identities, and gap-free coverage of $(2,\infty) \times [1,\infty)$ by the five regions are machine-checked in pure \texttt{Init}-only Lean~4.36.0.
+\end{remark}
+
+\section{Fourier Representation, Two-Case Reduction, and Proof of Theorem~\ref{thm:phase}}
+
+\subsection{Complex Fourier Slicing Formula}
+
+We begin with the Fourier representation of $A_{n,p}(a)$ due to Koldobsky and Zymonopoulou~\cite{KoldobskyZymonopoulou2003} (see also~\cite[Ch.~3]{Koldobsky2005} and~\cite{OleszkiewiczPelczynski2000}). For $p \in (0,\infty)$, consider independent identically distributed complex random variables $Z_1,\dots,Z_n$ on $\CC$ whose common radial density with respect to Lebesgue measure $d\lambda_2(z) = r\,dr\,d\theta$ is
+\[
+f_p(z) = \frac{1}{\pi\,\Gamma(1 + 2/p)}\,e^{-|z|^p}.
+\]
+Its radial characteristic function is given for $u \ge 0$ by
+\begin{equation}\label{eq:phip-def}
+\varphi_p(u) := \EE\bigl[e^{i \operatorname{Re}(u Z_1)}\bigr] = \frac{1}{\Gamma(1+2/p)} \int_0^\infty J_0(u\sqrt{x})\,e^{-x^{p/2}}\,dx,
+\end{equation}
+where $J_\nu$ denotes the Bessel function of the first kind of order $\nu$, and the substitution $x = |z|^2$ was used after integrating over the angle $\theta \in [0,2\pi)$. Notice that $\varphi_p(0) = 1$, and at $p = 2$ one has $\varphi_2(u) = e^{-u^2/4}$. By the homogeneity of $B_p^n(\CC)$ and the Parseval formula for the joint density of $\sum_{j=1}^n \overline{a_j} Z_j$ at the origin in $\CC \cong \RR^2$ (see~\cite[Theorem~1]{KoldobskyZymonopoulou2003}), one has for all $p \in (0,\infty)$, $n \ge 2$, and $a \in S_{\CC}^{n-1}$:
+\begin{equation}\label{eq:Anp-fourier}
+A_{n,p}(a) = \frac{\Gamma(1 + 2/p)}{2} \int_0^\infty r \prod_{j=1}^n \varphi_p(|a_j| r)\,dr.
+\end{equation}
+For $p = \infty$, $Z_j$ is uniform on the unit disc $\{|z| \le 1\}$, with characteristic function $\varphi_\infty(u) = 2 J_1(u)/u$ and $A_{n,\infty}(a) = \frac{1}{2} \int_0^\infty r \prod_{j=1}^n \varphi_\infty(|a_j| r)\,dr$ (cf.~\cite{OleszkiewiczPelczynski2000}). As a consistency check, at $a = e_1$ the Hankel inversion formula at the origin yields $\frac{\Gamma(1+2/p)}{2}\int_0^\infty r \varphi_p(r)\,dr = \pi \Gamma(1+2/p) f_p(0) = 1 = A_{n,p}(e_1)$.
+
+To normalize the curvature at the origin uniformly across all $p \in (0,\infty]$, define the second-moment scale factor
+\begin{equation}\label{eq:m2-def}
+m_2(p) := \EE[|Z_1|^2] = \frac{\Gamma(4/p)}{\Gamma(2/p)} = \frac{1}{2}\,\frac{\Gamma(1+4/p)}{\Gamma(1+2/p)}, \qquad m_2(\infty) := \lim_{p\to\infty} m_2(p) = \frac{1}{2}.
+\end{equation}
+The rescaled radial random variable $X_p := |Z_1|^2 / m_2(p)$ has unit mean $\EE[X_p] = 1$ and probability density on $(0,\infty)$
+\begin{equation}\label{eq:gp-def}
+g_p(x) := c_p\,e^{-(m_2(p)\,x)^{p/2}}, \qquad c_p := \frac{m_2(p)}{\Gamma(1+2/p)} = \frac{\Gamma(1+4/p)}{2\,\Gamma(1+2/p)^2} = \frac{1}{\CCp}.
+\end{equation}
+Define the normalized characteristic function
+\begin{equation}\label{eq:phit-def}
+\phit_p(v) := \varphi_p\!\bigl(v/\sqrt{m_2(p)}\bigr) = \EE\bigl[J_0(v\sqrt{X_p})\bigr] = \int_0^\infty J_0(v\sqrt{x})\,g_p(x)\,dx.
+\end{equation}
+At the Gaussian endpoint $p = 2$, $m_2(2) = 1$, $g_2(x) = e^{-x}$ ($X_2 \sim \mathrm{Exp}(1)$), and $\phit_2(2\sqrt{t}) = e^{-t}$. At the polydisc endpoint $p = \infty$, $m_2(\infty) = 1/2$, $X_\infty \sim \mathrm{Unif}[0,2]$ (density $\tfrac{1}{2}\mathbf{1}_{[0,2]}(x)$), and
+\[
+\phit_\infty(v) = \varphi_\infty(\sqrt{2}\,v) = \frac{2 J_1(\sqrt{2}\,v)}{\sqrt{2}\,v}, \qquad \phit_\infty(2\sqrt{t}) = \frac{2 J_1(2\sqrt{2t})}{2\sqrt{2t}}.
+\]
+Let us compute the moments $\mu_k(p) := \EE[X_p^k]$ for every integer $k \ge 0$:
+\begin{equation}\label{eq:muk-def}
+\mu_k(p) = \frac{\EE[|Z_1|^{2k}]}{m_2(p)^k} = \frac{\Gamma((k+1)\alpha)}{\Gamma(\alpha)}\left(\frac{\Gamma(\alpha)}{\Gamma(2\alpha)}\right)^k, \qquad \alpha := \frac{2}{p} \in (0,1].
+\end{equation}
+In particular, $\mu_0(p) = 1$, $\mu_1(p) = 1$, and $\mu_2(p) = \frac{\Gamma(3\alpha)\Gamma(\alpha)}{\Gamma(2\alpha)^2} = \kappa_p$. Expanding $J_0(2\sqrt{t X_p}) = \sum_{k=0}^\infty \frac{(-1)^k}{(k!)^2} (t X_p)^k$ and integrating term by term (justified since $\mu_k(p) \le k!$ by Lemma~\ref{lem:chebyshev} below, giving an entire power series in $t$) yields
+\begin{equation}\label{eq:phit-series}
+\phit_p(2\sqrt{t}) = \sum_{k=0}^\infty (-1)^k \frac{\mu_k(p)}{(k!)^2}\,t^k = 1 - t + \frac{\kappa_p}{4}\,t^2 - \frac{\mu_3(p)}{36}\,t^3 + \cdots.
+\end{equation}
+Finally, substituting $r = v/\sqrt{m_2(p)}$ in~\eqref{eq:Anp-fourier} and using $\frac{\Gamma(1+2/p)}{2 m_2(p)} = \frac{1}{2 c_p} = \frac{\CCp}{2}$ gives the normalized slicing formula
+\begin{equation}\label{eq:Anp-norm}
+A_{n,p}(a) = \frac{\CCp}{2} \int_0^\infty v \prod_{j=1}^n \phit_p(|a_j| v)\,dv.
+\end{equation}
+For $s \ge 1$, change variables $v = 2\sqrt{t}$ ($v\,dv = 2\,dt$) to define
+\begin{equation}\label{eq:Phips-def}
+\Phi_p(s) := \frac{\Gamma(1+2/p)}{2}\,s \int_0^\infty r\,|\varphi_p(r)|^s\,dr = \CCp\,\Psi_p(s), \qquad \Psi_p(s) := s \int_0^\infty \bigl|\phit_p(2\sqrt{t})\bigr|^s\,dt.
+\end{equation}
+Observe that by~\eqref{eq:phit-series}, as $s \to \infty$ one has $\Psi_p(s) \to 1$ and hence $\Phi_p(\infty) := \lim_{s\to\infty}\Phi_p(s) = \CCp$.
+
+\subsection{Two-Case Geometric and Analytic Reduction}
+
+\begin{proposition}[Two-Case Reduction]\label{prop:reduction}
+Fix $p \in (2,\infty]$, $n \ge 2$, and $a \in S_{\CC}^{n-1}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textup{(Case~1: Large coordinate)} If $\max_{1 \le j \le n} |a_j|^2 \ge 1/\CCp$, then $A_{n,p}(a) \le \CCp$, with strict inequality $A_{n,p}(a) < \CCp$ whenever $p \in (2,\infty)$ is finite.
+\item \textup{(Case~2: Small coordinates)} If $\max_{1 \le j \le n} |a_j|^2 < 1/\CCp$, then
+\begin{equation}\label{eq:holder-prod}
+A_{n,p}(a) \le \CCp \prod_{j : a_j \ne 0} \Psi_p\!\bigl(|a_j|^{-2}\bigr)^{|a_j|^2},
+\end{equation}
+where every exponent $s_j := |a_j|^{-2}$ satisfies $s_j > \CCp$. Consequently, if $\Psi_p(s) < 1$ for all $s \ge \CCp$ (when $p \in (2,\infty)$) and $\Psi_\infty(s) \le 1$ for all $s \ge 2$, then Theorem~\ref{thm:main} holds.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By symmetry, reorder the coordinates so that $|a_1| = \max_{1 \le j \le n} |a_j| > 0$.
+
+\emph{Case~1}: Assume $|a_1|^2 \ge 1/\CCp$. If $a_2 = \dots = a_n = 0$, then $A_{n,p}(a) = A_{n,p}(e_1) = 1 < \CCp$ (by Theorem~\ref{thm:phase}(i), proved independently below). Otherwise, some other coordinate is nonzero, say $|a_2| > 0$. Consider the orthogonal projection $P_{e_1^\perp} : \CC^n \to \CC^{n-1}$, $P_{e_1^\perp}(z_1, z') = z'$, restricted to the complex hyperplane $a^\perp$. On $a^\perp$, $z_1 = -a_1^{-1}\sum_{j=2}^n z_j \overline{a_j}$, so $P_{e_1^\perp}|_{a^\perp}$ is a complex linear isomorphism from $a^\perp$ onto $\CC^{n-1}$ whose inverse map is $z' \mapsto (-a_1^{-1}\langle z', a'\rangle, z')$, where $a' = (a_2,\dots,a_n)$. For any complex vector $w \in \CC^{n-1}$, the Hermitian Gram matrix $I_{n-1} + |a_1|^{-2} a'(a')^*$ has eigenvalues $1$ (multiplicity $n-2$) and $1 + |a_1|^{-2}\|a'\|_2^2 = |a_1|^{-2}$ (multiplicity $1$). Hence the real Jacobian determinant of $P_{e_1^\perp}|_{a^\perp}$ equals $|a_1|^2$, and
+\[
+\vol_{2n-2}\!\bigl(B_p^n(\CC) \cap a^\perp\bigr) = |a_1|^{-2}\,\vol_{2n-2}\!\Bigl(P_{e_1^\perp}\bigl(B_p^n(\CC) \cap a^\perp\bigr)\Bigr).
+\]
+Every $z = (z_1, z') \in B_p^n(\CC) \cap a^\perp$ satisfies $\sum_{j=2}^n |z_j|^p \le |z_1|^p + \sum_{j=2}^n |z_j|^p \le 1$, so $P_{e_1^\perp}(B_p^n(\CC) \cap a^\perp) \subseteq B_p^{n-1}(\CC)$, giving $A_{n,p}(a) \le |a_1|^{-2} \le \CCp$. When $p \in (2,\infty)$ is finite, this inclusion omits a nonempty open subset of $B_p^{n-1}(\CC)$: indeed, for $z' = (r,0,\dots,0)$ with $r \in (0,1)$, the unique lift to $a^\perp$ has $|z_1| = (|a_2|/|a_1|)r > 0$, so $|z_1|^p + |z_2|^p = (1 + |a_2/a_1|^p) r^p > 1$ for all $r$ sufficiently close to $1$. By continuity, a nonempty open neighborhood of $(r,0,\dots,0)$ inside $B_p^{n-1}(\CC)$ lies outside $P_{e_1^\perp}(B_p^n(\CC) \cap a^\perp)$, yielding the strict inequality $A_{n,p}(a) < |a_1|^{-2} \le \CCp$.
+
+\emph{Case~2}: Assume $|a_j|^2 < 1/\CCp$ for all $j$, and set $J := \{j : a_j \ne 0\}$ and $s_j := |a_j|^{-2} > \CCp$ for $j \in J$, so $\sum_{j \in J} s_j^{-1} = \sum_{j=1}^n |a_j|^2 = 1$. Applying H\"older's inequality to~\eqref{eq:Anp-norm} with exponents $(s_j)_{j \in J}$ gives
+\begin{align*}
+A_{n,p}(a) &\le \frac{\CCp}{2} \int_0^\infty v \prod_{j \in J} \bigl|\phit_p(|a_j| v)\bigr|\,dv \\
+&\le \frac{\CCp}{2} \prod_{j \in J} \left(\int_0^\infty v\,\bigl|\phit_p(|a_j| v)\bigr|^{s_j}\,dv\right)^{1/s_j} \\
+&= \CCp \prod_{j \in J} \left(\frac{s_j}{2} \int_0^\infty u\,\bigl|\phit_p(u)\bigr|^{s_j}\,du\right)^{1/s_j} = \CCp \prod_{j \in J} \Psi_p(s_j)^{1/s_j},
+\end{align*}
+where we substituted $u = |a_j| v$ ($v\,dv = s_j u\,du$) and then $u = 2\sqrt{t}$ ($u\,du = 2\,dt$). Since $\Psi_p(s_j) < 1$ for every $j \in J$ when $p \in (2,\infty)$, we obtain $A_{n,p}(a) < \CCp$ strictly. For $p = \infty$, $\Psi_\infty(s_j) \le 1$ gives $A_{n,\infty}(a) \le 2$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:phase}}
+
+We now prove all three assertions of Theorem~\ref{thm:phase} completely by elementary calculus and Laplace asymptotics.
+
+\begin{proof}[Proof of Theorem~\ref{thm:phase}]
+Write $\alpha := 2/p \in (0,\infty)$.
+
+\emph{Part~\textup{(i)}}. By~\eqref{eq:CCp-def}, $C_{\CC}(2) = 2\Gamma(2)^2/\Gamma(3) = 1$, $C_{\CC}(4) = 2\Gamma(3/2)^2/\Gamma(2) = 2(\sqrt{\pi}/2)^2 = \pi/2$, and $\lim_{\alpha \to 0^+} 2\Gamma(1+\alpha)^2/\Gamma(1+2\alpha) = 2$. Differentiating $\log \CCp = \log 2 + 2\log\Gamma(1+\alpha) - \log\Gamma(1+2\alpha)$ with respect to $\alpha$ and substituting the digamma series $\psi(1+z) = -\gamma + \sum_{n=1}^\infty (\frac{1}{n} - \frac{1}{n+z})$ gives
+\begin{equation}\label{eq:dlogCC}
+\begin{aligned}
+\frac{d}{d\alpha}\log C_{\CC}(2/\alpha) &= 2\psi(1+\alpha) - 2\psi(1+2\alpha) \\
+&= 2\sum_{n=1}^\infty \left(\frac{1}{n+2\alpha} - \frac{1}{n+\alpha}\right) = -2\alpha \sum_{n=1}^\infty \frac{1}{(n+\alpha)(n+2\alpha)} < 0.
+\end{aligned}
+\end{equation}
+Since $\alpha = 2/p$ decreases strictly in $p$, $p \mapsto \CCp$ is strictly increasing on $(0,\infty)$.
+
+\emph{Part~\textup{(ii)}}. For $a^{(2)} = (1,1,0,\dots,0)/\sqrt{2}$, substituting $u = r/\sqrt{2}$ in~\eqref{eq:Anp-fourier} and applying the unitary Hankel Plancherel theorem (see Lemma~\ref{lem:plancherel} below) yields
+\begin{align*}
+A_{n,p}\!\bigl(a^{(2)}\bigr) &= \Gamma(1+2/p) \int_0^\infty u\,\varphi_p(u)^2\,du = \frac{2}{\Gamma(1+2/p)} \int_0^\infty e^{-2 x^{p/2}}\,dx \\
+&= \frac{2}{\Gamma(1+2/p)}\,2^{-2/p}\,\Gamma(1+2/p) = 2^{1-2/p}.
+\end{align*}
+To compare $2^{1-2/p}$ with $\CCp$, define $f(\alpha) := \log\bigl(C_{\CC}(2/\alpha) / 2^{1-\alpha}\bigr) = \alpha\log 2 + 2\log\Gamma(1+\alpha) - \log\Gamma(1+2\alpha)$ for $\alpha \ge 0$. Directly, $f(0) = 0$ and $f(1) = \log 2 + 2\log 1 - \log 2 = 0$. Differentiating twice and applying Gauss's integral representation of the trigamma function $\psi_1(z) = \int_0^\infty \frac{t e^{-z t}}{1 - e^{-t}}\,dt$ (for $\operatorname{Re} z > 0$) yields
+\begin{align*}
+f''(\alpha) &= 2\psi_1(1+\alpha) - 4\psi_1(1+2\alpha) = 2\int_0^\infty \frac{t e^{-(1+\alpha)t}}{1-e^{-t}}\,dt - 4\int_0^\infty \frac{t e^{-(1+2\alpha)t}}{1-e^{-t}}\,dt \\
+&= \int_0^\infty \frac{t e^{-\alpha t}}{1-e^{-t}} \Bigl(2 e^{-t} - e^{-t/2}(1+e^{-t/2})\Bigr)\,dt = -\int_0^\infty \frac{t e^{-(\alpha+1/2)t}(1-e^{-t/2})}{1-e^{-t}}\,dt < 0
+\end{align*}
+for every $\alpha > 0$, where we substituted $u = 2t$ in the second integral and used $(1-e^{-t/2})^{-1} = (1+e^{-t/2})/(1-e^{-t})$. Thus $f$ is strictly concave on $[0,1]$ with $f(0) = f(1) = 0$, so $f(\alpha) > 0$ strictly for all $\alpha \in (0,1)$, i.e., $2^{1-2/p} < \CCp$ strictly for all $p \in (2,\infty)$.
+
+\emph{Part~\textup{(iii)}}. Write $\kappa_{2/\alpha} = \frac{\Gamma(3\alpha)\Gamma(\alpha)}{\Gamma(2\alpha)^2} = \frac{4}{3}\,\frac{\Gamma(1+3\alpha)\Gamma(1+\alpha)}{\Gamma(1+2\alpha)^2}$. Directly, $\kappa_2 = \Gamma(3)\Gamma(1)/\Gamma(2)^2 = 2$ and $\lim_{\alpha\to 0^+}\kappa_{2/\alpha} = \frac{4}{3}$. Differentiating $\log\kappa_{2/\alpha}$ gives
+\begin{align*}
+\frac{d}{d\alpha}\log\kappa_{2/\alpha} &= 3\psi(1+3\alpha) + \psi(1+\alpha) - 4\psi(1+2\alpha) \\
+&= \sum_{n=1}^\infty \left(\frac{4}{n+2\alpha} - \frac{3}{n+3\alpha} - \frac{1}{n+\alpha}\right) = \sum_{n=1}^\infty \frac{2 n \alpha}{(n+\alpha)(n+2\alpha)(n+3\alpha)} > 0,
+\end{align*}
+where the numerator identity $4(n+\alpha)(n+3\alpha) - 3(n+\alpha)(n+2\alpha) - (n+2\alpha)(n+3\alpha) = 2n\alpha$ is also checked formally in Lean~4.36.0. Hence $p \mapsto \kappa_p$ is strictly decreasing on $(0,\infty)$ and maps $(2,\infty)$ bijectively onto $(\frac{4}{3},2)$.
+
+For the asymptotics~\eqref{eq:asymp}, fix $p \in (2,\infty)$. By~\eqref{eq:Anp-norm} with $a^{(n)} = n^{-1/2}(1,\dots,1)$ and the change of variables $v = 2\sqrt{n t}$,
+\[
+A_{n,p}\!\bigl(a^{(n)}\bigr) = \CCp\,n \int_0^\infty \phit_p(2\sqrt{t})^n\,dt.
+\]
+Since $X_p$ has a strictly positive continuous density on $(0,\infty)$ and $|J_0(x)| < 1$ for every $x > 0$, we have $|\phit_p(2\sqrt{t})| = |\EE[J_0(2\sqrt{t X_p})]| < 1$ for all $t > 0$. Moreover, by the Bessel and Laplacian decay bound $|\phit_p(2\sqrt{t})| \le C_L(p)/(4t)$ (Lemma~\ref{lem:lipschitz} below), $\phit_p(2\sqrt{t}) \to 0$ as $t \to \infty$ and $\phit_p(2\sqrt{\cdot}) \in L^2(0,\infty)$. Hence for any small $\delta > 0$, $\theta_\delta := \sup_{t \ge \delta} |\phit_p(2\sqrt{t})| < 1$, and
+\[
+n \int_\delta^\infty \bigl|\phit_p(2\sqrt{t})\bigr|^n\,dt \le n\,\theta_\delta^{n-2} \int_0^\infty \phit_p(2\sqrt{t})^2\,dt = O_p\!\bigl(n\,\theta_\delta^n\bigr).
+\]
+On $[0,\delta]$ (chosen small enough that $\phit_p(2\sqrt{t}) > 0$ on $[0,\delta]$),~\eqref{eq:phit-series} gives $\log \phit_p(2\sqrt{t}) = -t - c_t(p) t^2 + O_p(t^3)$ where $c_t(p) := \frac{2-\kappa_p}{4} > 0$. Substituting $u = n t$ yields
+\[
+n \int_0^\delta \phit_p(2\sqrt{t})^n\,dt = \int_0^{n\delta} e^{-u} \exp\!\Bigl(-\frac{c_t(p)}{n} u^2 + O_p\!\bigl(\tfrac{u^3}{n^2}\bigr)\Bigr)\,du = 1 - \frac{2 c_t(p)}{n} + O_p(n^{-2}),
+\]
+since $\int_0^\infty u^2 e^{-u}\,du = 2$ and $2 c_t(p) = \frac{2-\kappa_p}{2}$. Combining the two pieces gives~\eqref{eq:asymp} and proves $\lim_{n\to\infty} A_{n,p}(a^{(n)}) = \CCp$ strictly from below, establishing part~\textup{(ii)} of Theorem~\ref{thm:main} as well.
+\end{proof}
+
+\section{Analytic Toolbox}
+
+We now assemble the seven elementary analytic lemmas that drive the proof of~\eqref{eq:master-Psi} across all five regions.
+
+\begin{lemma}[Chebyshev Moment Bound and Alternating-Series Envelopes]\label{lem:chebyshev}
+For every $p \in [2,\infty]$ (equivalently $\alpha = 2/p \in [0,1]$) and every integer $k \ge 0$, the moments $\mu_k(p) = \EE[X_p^k]$ satisfy
+\begin{equation}\label{eq:cheb-ratio}
+\frac{\mu_{k+1}(p)}{\mu_k(p)} \le k + 1, \qquad \mu_k(p) \le k!.
+\end{equation}
+Consequently:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every integer $m \ge 1$ and $t \in [0, 2m]$, the partial sums $P_N(t;p) := \sum_{k=0}^N (-1)^k \frac{\mu_k(p)}{(k!)^2} t^k$ bracket $\phit_p(2\sqrt{t})$ rigorously:
+\[
+P_{2m-1}(t;p) \le \phit_p(2\sqrt{t}) \le P_{2m}(t;p).
+\]
+More generally, for every $K \ge 2$ and $t \in [0, K-1]$, the $K$-term alternating series for $\phit_p(2\sqrt{t})$ and its first two derivatives in $t$ have remainder bounded in absolute value by their first omitted term:
+\[
+\left|\frac{d^r}{dt^r}\phit_p(2\sqrt{t}) - \frac{d^r}{dt^r} P_{K-1}(t;p)\right| \le \frac{K!}{(K-r)!}\,\frac{\mu_K(p)}{(K!)^2}\,t^{K-r} \qquad (r \in \{0,1,2\}).
+\]
+\item For every integer $m \ge 0$, every $p \in [2,\infty]$, and every $t \ge 0$,
+\begin{equation}\label{eq:univ-t-deriv}
+\left|\frac{d^m}{dt^m}\phit_p(2\sqrt{t})\right| \le \frac{\mu_m(p)}{m!} \le 1.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For $p = \infty$, $X_\infty \sim \mathrm{Unif}[0,2]$ gives $\mu_k(\infty) = 2^k/(k+1)$ and $\mu_{k+1}/\mu_k = 2(k+1)/(k+2) \le k+1$. For finite $p \in [2,\infty)$ ($\alpha = 2/p \in (0,1]$), by~\eqref{eq:muk-def} we have
+\[
+\frac{\mu_{k+1}(p)}{\mu_k(p)} = \frac{\Gamma((k+2)\alpha)\,\Gamma(\alpha)}{\Gamma((k+1)\alpha)\,\Gamma(2\alpha)} = \frac{B(\alpha,\alpha)}{B((k+1)\alpha,\alpha)}.
+\]
+Writing the Beta function via the substitution $u = x^{1/\alpha}$ gives
+\[
+B((k+1)\alpha,\alpha) = \int_0^1 u^{(k+1)\alpha - 1}(1-u)^{\alpha-1}\,du = \frac{1}{\alpha}\int_0^1 x^k\,(1-x^{1/\alpha})^{\alpha-1}\,dx.
+\]
+Since $\alpha \in (0,1]$, both $x \mapsto x^k$ and $x \mapsto (1-x^{1/\alpha})^{\alpha-1}$ are non-decreasing on $(0,1)$. By Chebyshev's integral association inequality,
+\[
+\int_0^1 x^k (1-x^{1/\alpha})^{\alpha-1}\,dx \ge \left(\int_0^1 x^k\,dx\right)\left(\int_0^1 (1-x^{1/\alpha})^{\alpha-1}\,dx\right) = \frac{\alpha}{k+1}\,B(\alpha,\alpha),
+\]
+which rearranges to $B(\alpha,\alpha)/B((k+1)\alpha,\alpha) \le k+1$. Induction from $\mu_0(p) = 1$ gives $\mu_k(p) \le k!$.
+
+For~\textup{(i)}, the ratio of consecutive term magnitudes in $\frac{d^r}{dt^r}\phit_p(2\sqrt{t}) = \sum_{k=r}^\infty (-1)^k \frac{k!}{(k-r)!}\frac{\mu_k(p)}{(k!)^2} t^{k-r}$ ($r \in \{0,1,2\}$) is
+\[
+\frac{k+1}{k+1-r}\,\frac{\mu_{k+1}(p)}{\mu_k(p)\,(k+1)^2}\,t \le \frac{t}{k+1-r},
+\]
+which is $\le 1$ whenever $t \le k+1-r$. Thus for $t \le K-1$ (hence $t \le k+1-r$ for all $k \ge K$ and $r \in \{0,1,2\}$) the tail is strictly alternating with non-increasing magnitudes, yielding the Leibniz error bound.
+
+For~\textup{(ii)}, differentiating Bessel's series yields $\frac{d^m}{dt^m} J_0(2\sqrt{t X}) = (-1)^m X^m J_m(2\sqrt{t X})/(t X)^{m/2}$. By Poisson's integral representation, for all $x \ge 0$ and integers $m \ge 0$,
+\begin{align*}
+\left|\frac{J_m(x)}{(x/2)^m}\right| &= \left|\frac{1}{\sqrt{\pi}\,\Gamma(m+1/2)}\int_{-1}^1 (1-u^2)^{m-1/2}\cos(x u)\,du\right| \\
+&\le \frac{1}{\sqrt{\pi}\,\Gamma(m+1/2)}\int_{-1}^1 (1-u^2)^{m-1/2}\,du = \frac{1}{m!}.
+\end{align*}
+Taking expectations over $X_p$ and applying~\eqref{eq:cheb-ratio} gives~\eqref{eq:univ-t-deriv}.
+\end{proof}
+
+\begin{lemma}[Exact Mill's Ratio Upper Bound]\label{lem:mills}
+For every $s > 0$ and every $c > 0$,
+\begin{equation}\label{eq:mills}
+s \int_0^\infty e^{-s(t + c t^2)}\,dt < 1 - \frac{2c}{s + 6c}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Setting $w := \sqrt{s c}\,(t + \frac{1}{2c})$ and $z := \frac{1}{2}\sqrt{s/c} > 0$, we have $s(t + c t^2) = w^2 - z^2$ and $s/\sqrt{s c} = 2z$, whence
+\[
+s \int_0^\infty e^{-s(t + c t^2)}\,dt = 2 z\,e^{z^2} \int_z^\infty e^{-w^2}\,dw = \sqrt{\pi}\,z e^{z^2} \erfc(z).
+\]
+Consider the auxiliary function
+\[
+h(z) := \frac{2 z^2 + 2}{z(2 z^2 + 3)}\,e^{-z^2} - \sqrt{\pi}\,\erfc(z) \qquad (z > 0).
+\]
+Differentiating using $\frac{d}{dz}(-\sqrt{\pi}\erfc(z)) = 2 e^{-z^2}$ and writing $u = z^2$ gives
+\begin{align*}
+h'(z) &= \frac{\bigl(4 u(2u+3) - (2u+2)(6u+3)\bigr) - 2u(2u+2)(2u+3) + 2u(2u+3)^2}{z^2(2u+3)^2}\,e^{-z^2} \\
+&= -\frac{6\,e^{-z^2}}{z^2(2z^2+3)^2} < 0,
+\end{align*}
+where the polynomial numerator identity is verified both directly and formally in Lean~4.36.0. Since $\lim_{z\to\infty} h(z) = 0$, we conclude $h(z) > 0$ for all $z > 0$, i.e.,
+\[
+\sqrt{\pi}\,z e^{z^2}\erfc(z) < \frac{2 z^2 + 2}{2 z^2 + 3} = \frac{s/(2c) + 2}{s/(2c) + 3} = \frac{s + 4c}{s + 6c} = 1 - \frac{2c}{s + 6c}. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Sonine and P\'olya Bessel Decay and Polydisc Sidelobe]\label{lem:sonine}
+Let $u(x) := \sqrt{x}\,J_1(x)$ and $E(x) := u(x)^2 + \frac{u'(x)^2}{1 - 3/(4x^2)}$ for $x > \sqrt{3}/2$. Then $E'(x) \le 0$ on $(\sqrt{3}/2,\infty)$. Moreover:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $|J_1(x)| < \frac{81}{100}\,x^{-1/2}$ for all $x \ge 7$, and $|J_1(x)| < \frac{80}{100}\,x^{-1/2}$ for all $x \ge 40$.
+\item The first positive zero $j_{1,1}$ of $J_1$ lies in $[\frac{38317}{10000}, \frac{38318}{10000}]$, and
+\begin{equation}\label{eq:polydisc-sidelobe}
+\sup_{x \ge j_{1,1}} \left|\frac{2 J_1(x)}{x}\right| \le \frac{1325}{10000}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+From Bessel's differential equation $x^2 J_1'' + x J_1' + (x^2 - 1) J_1 = 0$, the function $u(x) = \sqrt{x} J_1(x)$ satisfies $u''(x) + \omega(x) u(x) = 0$ with $\omega(x) := 1 - \frac{3}{4x^2}$. Since $\omega(x) > 0$ and $\omega'(x) = \frac{3}{2x^3} > 0$ on $(\sqrt{3}/2,\infty)$, differentiating $E(x) = u^2 + (u')^2/\omega$ gives
+\[
+E'(x) = 2 u u' + \frac{2 u' u''}{\omega} - \frac{(u')^2 \omega'}{\omega^2} = -\frac{3\,u'(x)^2}{2 x^3 (1 - 3/(4x^2))^2} \le 0.
+\]
+Hence $x J_1(x)^2 = u(x)^2 \le E(x) \le E(x_0)$ for all $x \ge x_0$. Certificate~0 evaluates $E(7) \le 0.641712 < \frac{65}{100} < (\frac{81}{100})^2$ and $E(40) \le 0.636769 < \frac{64}{100} = (\frac{80}{100})^2$, proving~\textup{(i)}. For~\textup{(ii)}, Certificate~0 verifies $J_1(\frac{38317}{10000}) > 0 > J_1(\frac{38318}{10000})$, checks $2 \cdot \frac{81}{100} \cdot 7^{-3/2} < \frac{1325}{10000}$ for $x \ge 7$, and encloses $|2 J_1(x)/x| \le 0.132314 < \frac{1325}{10000}$ on $[\frac{38317}{10000}, 7]$ over $400$ uniform subintervals using $\frac{d}{dx}(2 J_1(x)/x) = -2 J_2(x)/x$.
+\end{proof}
+
+\begin{lemma}[Plancherel Sobolev Norms, Positive-Square Differences, and Laguerre Expansion]\label{lem:plancherel}
+Define the Bessel and Laplacian differential operator $\mathcal{L}_x[h](x) := \frac{d}{dx}\bigl(x h'(x)\bigr)$ on $(0,\infty)$, which satisfies $\mathcal{L}_x[J_0(v\sqrt{x})] = -\frac{v^2}{4} J_0(v\sqrt{x})$. For every $p \in (2,\infty)$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The unnormalized moments $J_0(p) := \int_0^\infty u \varphi_p(u)^2\,du$ and $J_1(p) := \int_0^\infty u^3 \varphi_p(u)^2\,du$ satisfy
+\begin{equation}\label{eq:J0-J1}
+J_0(p) = \frac{2^{1-2/p}}{\Gamma(1+2/p)}, \qquad J_1(p) = \frac{p}{\Gamma(1+2/p)^2}.
+\end{equation}
+\item Setting $\delta_p(v) := \phit_p(v) - e^{-v^2/4}$, the positive-square Plancherel identities
+\begin{align}
+D_0(p) &:= \int_0^\infty \delta_p(v)^2 v\,dv = 2 \int_0^\infty \bigl(g_p(x) - e^{-x}\bigr)^2\,dx, \label{eq:D0-def} \\
+D_2(p) &:= \int_0^\infty v^4 \delta_p(v)^2 v\,dv = 32 \int_0^\infty \bigl(\mathcal{L}_x[g_p](x) - (x-1)e^{-x}\bigr)^2\,dx \label{eq:D2-def}
+\end{align}
+hold, where $\mathcal{L}_x[g_p](x) = -c_p\,\frac{p^2}{4}\,m_2(p)^{p/2}\,x^{p/2-1}\bigl(1 - (m_2(p) x)^{p/2}\bigr)e^{-(m_2(p) x)^{p/2}}$.
+\item Let $L_n(x) = \sum_{j=0}^n \binom{n}{j}\frac{(-x)^j}{j!}$ be the standard Laguerre polynomials, which are orthonormal in $L^2((0,\infty), e^{-x}\,dx)$, and define $\ell_n(p) := \int_0^\infty L_n(x)\,g_p(x)\,dx$. Then $\ell_0(p) = 1$, $\ell_1(p) = 0$,
+\begin{equation}\label{eq:laguerre-series}
+e^t\,\delta_p(2\sqrt{t}) = \sum_{n=2}^\infty \ell_n(p)\,\frac{t^n}{n!}, \qquad E_2(p) := \sum_{n=2}^\infty \ell_n(p)^2 = \int_0^\infty \bigl(g_p(x) - e^{-x}\bigr)^2 e^x\,dx,
+\end{equation}
+and the exact right derivative at $p = 2$ is
+\begin{equation}\label{eq:elln-deriv}
+\ell_n'(2) = -\frac{1}{2 n(n-1)} \qquad \forall\, n \ge 2.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Writing $x = r^2$ ($dx = 2r\,dr$) transforms $\phit_p(v) = \int_0^\infty J_0(v r)\,[2 g_p(r^2)]\,r\,dr$ into the unitary Hankel transform of order~$0$ of $2 g_p(r^2)$. By Hankel Plancherel,
+\[
+\int_0^\infty \phit_p(v)^2 v\,dv = \int_0^\infty 4 g_p(r^2)^2 r\,dr = 2\int_0^\infty g_p(x)^2\,dx,
+\]
+and analogously for $\varphi_p$ (with $g_p$ replaced by $\Gamma(1+2/p)^{-1}e^{-x^{p/2}}$) and for $\delta_p = \phit_p - \phit_2$, yielding $J_0(p)$ and~\eqref{eq:D0-def}. For $J_1(p)$ and $D_2(p)$, integrating by parts once in $x$ using $\mathcal{L}_x[J_0(v\sqrt{x})] = -\frac{v^2}{4} J_0(v\sqrt{x})$ (with vanishing boundary terms at $x=0$ and $x=\infty$ since $p > 2$ makes $x g_p'(x) = O(x^{p/2}) \to 0$ as $x \to 0^+$) gives
+\[
+-\frac{v^2}{4}\delta_p(v) = \int_0^\infty J_0(v\sqrt{x})\,\mathcal{L}_x[g_p - e^{-x}](x)\,dx.
+\]
+Squaring and applying Hankel Plancherel gives $D_2(p) = 16 \cdot 2 \int_0^\infty (\mathcal{L}_x[g_p - e^{-x}](x))^2\,dx$, which is~\eqref{eq:D2-def} since $\mathcal{L}_x[e^{-x}] = (x-1)e^{-x}$. Similarly, for $J_1(p)$, applying the radial gradient identity $\int_0^\infty u^3 \varphi_p(u)^2\,du = 4 \int_0^\infty x\,(\frac{d}{dx}[\Gamma(1+2/p)^{-1}e^{-x^{p/2}}])^2\,dx$ (integration by parts on $\int v^2 \varphi_p \cdot \varphi_p v\,dv$) yields
+\[
+J_1(p) = \frac{p^2}{\Gamma(1+2/p)^2}\int_0^\infty x^{p-1} e^{-2 x^{p/2}}\,dx = \frac{p^2}{\Gamma(1+2/p)^2}\cdot \frac{2}{p}\int_0^\infty y e^{-2y}\,dy = \frac{p}{\Gamma(1+2/p)^2}.
+\]
+
+For~\textup{(iii)}, recall the Laguerre generating identity $e^t J_0(2\sqrt{t x}) = \sum_{n=0}^\infty L_n(x)\,\frac{t^n}{n!}$ (immediate from comparing coefficients of $t^n$: $\sum_{k=0}^n \frac{1}{(n-k)!}\frac{(-x)^k}{(k!)^2} = \frac{1}{n!} L_n(x)$). Multiplying by $g_p(x) - e^{-x}$ and integrating over $(0,\infty)$ gives~\eqref{eq:laguerre-series} once we note $\ell_0(p) = \int_0^\infty g_p = 1$, $\ell_1(p) = \int_0^\infty (1-x) g_p = 1 - \EE[X_p] = 0$, and by Parseval for the orthonormal basis $\{L_n\}_{n \ge 0}$ of $L^2((0,\infty),e^{-x}\,dx)$,
+\[
+\sum_{n=2}^\infty \ell_n(p)^2 = \int_0^\infty \left(\frac{g_p(x)-e^{-x}}{e^{-x}}\right)^2 e^{-x}\,dx = \int_0^\infty (g_p(x)-e^{-x})^2 e^x\,dx.
+\]
+Finally, differentiating $g_q(x) = c_q e^{-(m_2(q) x)^{q/2}}$ at $q = 2$ yields $\partial_q g_q(x)\big|_{q=2} = e^{-x}\bigl(A_0 - B_0 x - \frac{1}{2} x\log x\bigr)$ for constants $A_0, B_0$. Since $L_n$ ($n \ge 2$) is orthogonal to $1$ and $x$ in $L^2(e^{-x}\,dx)$, only $-\frac{1}{2} x\log x$ survives:
+\[
+\ell_n'(2) = -\frac{1}{2}\int_0^\infty L_n(x)\,x\log x\,e^{-x}\,dx.
+\]
+Using the Rodrigues formula $L_n(x) e^{-x} = \frac{1}{n!}\frac{d^n}{dx^n}(x^n e^{-x})$ and integrating by parts $n$ times (noting $\frac{d^n}{dx^n}(x\log x) = (-1)^n (n-2)!\,x^{1-n}$ for $n \ge 2$ and all boundary terms vanish at $0$ and $\infty$) gives
+\[
+\ell_n'(2) = -\frac{1}{2}\cdot \frac{(-1)^n}{n!}\int_0^\infty x^n e^{-x}\cdot (-1)^n (n-2)!\,x^{1-n}\,dx = -\frac{(n-2)!}{2\,n!}\int_0^\infty x e^{-x}\,dx = -\frac{1}{2 n(n-1)}. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Laplace Convex-Order Identity and Convexity Remainder Bounds]\label{lem:laplace}
+For every $p \in (2,\infty)$ and every $s > 1$, define
+\begin{equation}\label{eq:Lp-def}
+L_p(s) := s \int_0^\infty e^{-(s-1)t}\,\phit_p(2\sqrt{t})\,dt.
+\end{equation}
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textup{(Exact Laplace and convex-order representations)} One has
+\begin{equation}\label{eq:Lp-z}
+L_p(s) = \frac{s}{s-1}\,\EE\bigl[e^{-X_p/(s-1)}\bigr] = \frac{s}{\CCp}\int_0^\infty \exp\!\Bigl(-z - \bigl(m_2(p)(s-1)z\bigr)^{p/2}\Bigr)\,dz < 1,
+\end{equation}
+and the positive deficit $s(1 - L_p(s))$ admits the exact positive representation
+\begin{equation}\label{eq:gain-Hp}
+s\bigl(1 - L_p(s)\bigr) = \frac{s^2}{(s-1)^3}\int_0^\infty e^{-x/(s-1)}\,H_p(x)\,dx,
+\end{equation}
+where $H_p(x) := \EE[(X_2 - x)_+] - \EE[(X_p - x)_+] = \int_x^\infty (y-x)(e^{-y} - g_p(y))\,dy > 0$ for every $x > 0$. Moreover, for all $1 < s_a \le s \le s_b$,
+\begin{equation}\label{eq:gain-s-scale}
+s\bigl(1 - L_p(s)\bigr) \ge \left(\frac{s_b}{s_a}\right)^2 \left(\frac{s_a - 1}{s_b - 1}\right)^3 s_a\bigl(1 - L_p(s_a)\bigr),
+\end{equation}
+and at $p = 2$ the right derivative $H_2'(x) := \partial_q H_q(x)\big|_{q=2}$ satisfies
+\begin{equation}\label{eq:gain-deriv-2}
+\frac{s^2}{(s-1)^3}\int_0^\infty e^{-x/(s-1)}\,H_2'(x)\,dx = \frac{1}{2}\left(1 - (s-1)\log\frac{s}{s-1}\right).
+\end{equation}
+\item \textup{(Exact convexity decomposition)} For any $s \ge 1$, $a > 0$, and $\delta \in \RR$, set $R_s(a,\delta) := |a+\delta|^s - a^s - s a^{s-1}\delta \ge 0$. Then
+\begin{equation}\label{eq:formula2}
+\Psi_p(s) = 1 - s\bigl(1 - L_p(s)\bigr) + s \int_0^\infty R_s\bigl(e^{-t},\,\delta_p(2\sqrt{t})\bigr)\,dt.
+\end{equation}
+\item \textup{(Pointwise remainder bounds for $s \in (1,2]$)} For every $s \in (1,2]$, $a > 0$, and $\delta \in \RR$ (writing $y = a + \delta$):
+\begin{align}
+R_s(a,\delta) &\le \frac{s}{2}\,a^{s-2}\,\delta^2, \label{eq:Rs-young} \\
+R_s(a,\delta) &\le 2\,|\delta|^s, \label{eq:Rs-global} \\
+R_s(a,\delta) &\le (s-1)\,|\delta|^s \qquad \text{whenever } 0 \le a + \delta \le a. \label{eq:Rs-mainlobe}
+\end{align}
+Furthermore, writing $F_s(a,y) := R_s(a,y-a) = |y|^s + (s-1)a^s - s a^{s-1} y$:
+\begin{itemize}[nosep]
+\item For any rectangle $[a_{\mathrm{lo}}, a_{\mathrm{hi}}] \times [p_{\mathrm{lo}}, p_{\mathrm{hi}}]$ with $a_{\mathrm{lo}} > 0$, $\sup F_s$ is attained at one of the four corners $\{a_{\mathrm{lo}}, a_{\mathrm{hi}}\} \times \{p_{\mathrm{lo}}, p_{\mathrm{hi}}\}$.
+\item For any rectangle $[a_{\mathrm{lo}}, a_{\mathrm{hi}}] \times [\delta_{\mathrm{lo}}, \delta_{\mathrm{hi}}]$ satisfying $a_{\mathrm{lo}} + \delta_{\mathrm{lo}} \ge 0$, $\partial_a R_s(a,\delta) \le 0$ everywhere on the rectangle, so $\sup R_s = \max\bigl(R_s(a_{\mathrm{lo}},\delta_{\mathrm{lo}}),\, R_s(a_{\mathrm{lo}},\delta_{\mathrm{hi}})\bigr)$.
+\end{itemize}
+\item \textup{(Taylor bound for $s \ge 2$)} For every $s \ge 2$, $a > 0$, and $\delta \in \RR$,
+\begin{equation}\label{eq:Rs-C2}
+R_s(a,\delta) \le \frac{s(s-1)}{2}\,\max(a, |a+\delta|)^{s-2}\,\delta^2.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part~\textup{(i)}}. Using the classical Laplace transform $\int_0^\infty e^{-\lambda t} J_0(2\sqrt{t x})\,dt = \lambda^{-1} e^{-x/\lambda}$ ($\lambda = s - 1 > 0$) and Fubini's theorem gives
+\[
+L_p(s) = s \int_0^\infty g_p(x)\left(\int_0^\infty e^{-(s-1)t} J_0(2\sqrt{t x})\,dt\right)dx = \frac{s}{s-1}\int_0^\infty g_p(x)\,e^{-x/(s-1)}\,dx.
+\]
+Substituting $z = x/(s-1)$ and recalling $c_p = 1/\CCp$ yields~\eqref{eq:Lp-z}. For the strict inequality $L_p(s) < 1$ and~\eqref{eq:gain-Hp}, note that $g_p(x)/e^{-x} = c_p \exp(x - (m_2(p) x)^{p/2})$ is strictly log-concave on $(0,\infty)$ for $p > 2$ with $g_p(0) = c_p < 1 = e^0$ and $\lim_{x\to\infty} g_p(x)/e^{-x} = 0$. Since $\int_0^\infty g_p = \int_0^\infty e^{-x} = 1$ and $\int_0^\infty x g_p = \int_0^\infty x e^{-x} = 1$, $g_p(x) - e^{-x}$ has exactly two sign changes $(-, +, -)$ on $(0,\infty)$. By the Karlin and Novikoff crossing criterion~\cite{KarlinNovikoff1963}, $X_p$ is strictly smaller than $X_2$ in the convex order: $H_p(x) = \int_x^\infty (y-x)(e^{-y} - g_p(y))\,dy > 0$ for all $x > 0$ (with $H_p(0) = H_p'(0^+) = 0$ and exponential decay as $x \to \infty$). Integrating by parts twice in $s(1 - L_p(s)) = \frac{s^2}{s-1}\int_0^\infty (e^{-x} - g_p(x)) e^{-x/(s-1)}\,dx$ yields~\eqref{eq:gain-Hp}.
+
+For~\eqref{eq:gain-s-scale}, observe that on $s \in [s_a, s_b]$ with $s_a > 1$, the prefactor $s^2/(s-1)^3$ is strictly decreasing (its logarithmic derivative is $-\frac{s+2}{s(s-1)} < 0$) while $e^{-x/(s-1)}$ is non-decreasing in $s$. Since $H_p(x) > 0$ everywhere,
+\[
+s(1-L_p(s)) \ge \frac{s_b^2}{(s_b-1)^3}\int_0^\infty e^{-x/(s_a-1)} H_p(x)\,dx = \left(\frac{s_b}{s_a}\right)^2\left(\frac{s_a-1}{s_b-1}\right)^3 s_a(1-L_p(s_a)).
+\]
+For~\eqref{eq:gain-deriv-2}, differentiating $L_q(s) = \frac{s}{s-1}\int_0^\infty g_q(x) e^{-x/(s-1)}\,dx$ at $q = 2$ and integrating by parts twice against $H_2'(x)$ gives
+\[
+-\left.\frac{\partial}{\partial q}\bigl(s L_q(s)\bigr)\right|_{q=2} = -\frac{s^2}{s-1}\int_0^\infty \bigl(A_0 - B_0 x - \tfrac{1}{2}x\log x\bigr) e^{-s x/(s-1)}\,dx.
+\]
+Using $\int_0^\infty e^{-\lambda x}\,dx = \lambda^{-1}$, $\int_0^\infty x e^{-\lambda x}\,dx = \lambda^{-2}$, and $\int_0^\infty x\log x\,e^{-\lambda x}\,dx = (1 - \gamma - \log\lambda)\lambda^{-2}$ with $\lambda = \frac{s}{s-1}$, the conservation identities $\int_0^\infty \partial_q g_2(x)\,dx = \int_0^\infty x\,\partial_q g_2(x)\,dx = 0$ give $A_0 - B_0 = \frac{1-\gamma}{2}$ and $A_0 - 2 B_0 = \frac{3}{2} - \gamma$, whence $A_0 = -\frac{1}{2}$ and $B_0 = \frac{\gamma}{2} - 1$. Substituting these values yields
+\begin{align*}
+-\left.\frac{\partial}{\partial q}\bigl(s L_q(s)\bigr)\right|_{q=2}
+&= -\frac{s^2}{s-1}\left(\frac{A_0}{\lambda} - \frac{B_0}{\lambda^2} - \frac{1-\gamma-\log\lambda}{2\lambda^2}\right) \\
+&= -s\left(-\frac{1}{2}\right) + (s-1)\left(\frac{\gamma}{2} - 1 + \frac{1-\gamma-\log\lambda}{2}\right) \\
+&= \frac{s}{2} - \frac{s-1}{2} - \frac{s-1}{2}\log\frac{s}{s-1} = \frac{1}{2}\left(1 - (s-1)\log\frac{s}{s-1}\right).
+\end{align*}
+
+\emph{Part~\textup{(ii)}}. Integrating $|\phit_p|^s = e^{-st} + s e^{-(s-1)t}(\phit_p - e^{-t}) + R_s(e^{-t},\delta_p)$ against $s\,dt$ on $(0,\infty)$ and using $s\int_0^\infty e^{-st}\,dt = 1$ yields~\eqref{eq:formula2}.
+
+\emph{Part~\textup{(iii)}}. By homogeneity we may set $a = 1$ and $x = \delta \in \RR$, so $R_s(1,x) = |1+x|^s - 1 - s x$.
+For~\eqref{eq:Rs-young}, Young's inequality with dual exponents $2/s$ and $2/(2-s)$ gives $|1+x|^s \le \frac{s}{2}(1+x)^2 + \frac{2-s}{2} = 1 + s x + \frac{s}{2} x^2$, proving $R_s(1,x) \le \frac{s}{2} x^2$.
+For~\eqref{eq:Rs-global}, when $|x| \ge 1$ we have $|1+x|^s \le (1+|x|)^s \le 2^{s-1}(1+|x|^s)$; let us check the sharper elementary bound $R_s(1,x) \le 2|x|^s$ directly for all $x \in \RR$ and $s \in (1,2]$:
+\begin{itemize}[nosep]
+\item If $x \ge 0$, write $q(x) := 2 x^s - ((1+x)^s - 1 - s x)$. Then $q(0) = 0$ and $q'(x) = s(2 x^{s-1} + 1 - (1+x)^{s-1}) \ge 0$ since $(1+x)^{s-1} \le 1 + x^{s-1} \le 1 + 2 x^{s-1}$ (subadditivity of $u \mapsto u^{s-1}$ for $s-1 \in (0,1]$).
+\item If $-1 \le x \le 0$, write $t = -x \in [0,1]$, so $R_s(1,-t) = (1-t)^s - 1 + s t$. Define $r(t) := (s-1) t^s - \bigl((1-t)^s - 1 + s t\bigr)$. Then $r(0) = r(1) = 0$, $r'(t) = s(s-1)t^{s-1} + s(1-t)^{s-1} - s$ satisfies $r'(0) = 0$ and $r'(1) = s(s-2) \le 0$, and $r''(t) = s(s-1)\bigl((s-1) t^{s-2} - (1-t)^{s-2}\bigr)$ changes sign at most once on $(0,1)$, from $+$ to $-$. Hence $r(t)$ increases from $0$ to a unique non-negative maximum and decreases back to $0$, giving $r(t) \ge 0$ on $[0,1]$. This proves both~\eqref{eq:Rs-mainlobe} and (since $s-1 \le 1 < 2$)~\eqref{eq:Rs-global} on $[-1,0]$.
+\item If $x < -1$, write $t = -x > 1$. Then $2 t^s - R_s(1,-t) = 2 t^s - (t-1)^s + 1 - s t =: w(t)$. We have $w(1) = 3 - s \ge 1 > 0$ and $w'(t) = s\bigl(2 t^{s-1} - (t-1)^{s-1} - 1\bigr) > 0$ for all $t > 1$ because $t^{s-1} > (t-1)^{s-1}$ and $t^{s-1} > 1$, so $w(t) > 0$ for all $t > 1$.
+\end{itemize}
+This completes the proof of~\eqref{eq:Rs-young}, \eqref{eq:Rs-global}, and~\eqref{eq:Rs-mainlobe}.
+
+For the four-corner property of $F_s(a,y) = |y|^s + (s-1)a^s - s a^{s-1} y$: for fixed $a > 0$, $y \mapsto F_s(a,y)$ is convex on $\RR$, so its maximum on $[p_{\mathrm{lo}},p_{\mathrm{hi}}]$ is attained at an endpoint $y \in \{p_{\mathrm{lo}},p_{\mathrm{hi}}\}$; for fixed $y \in \RR$, $\partial_a F_s(a,y) = s(s-1)a^{s-2}(a - y)$ changes sign at most once from $-$ to $+$ (at $a = y$), so $a \mapsto F_s(a,y)$ has no interior local maximum on $[a_{\mathrm{lo}},a_{\mathrm{hi}}]$ and attains its maximum at an endpoint $a \in \{a_{\mathrm{lo}},a_{\mathrm{hi}}\}$.
+
+For the two-corner property when $a_{\mathrm{lo}} + \delta_{\mathrm{lo}} \ge 0$: for fixed $\delta$, since $u \mapsto u^{s-1}$ is concave on $[0,\infty)$ (for $s \in (1,2]$), we have $(a+\delta)^{s-1} \le a^{s-1} + (s-1)a^{s-2}\delta$, whence
+\[
+\frac{\partial}{\partial a} R_s(a,\delta) = s\Bigl((a+\delta)^{s-1} - a^{s-1} - (s-1)a^{s-2}\delta\Bigr) \le 0.
+\]
+Hence $R_s(a,\delta) \le R_s(a_{\mathrm{lo}},\delta)$, and by convexity in $\delta$ the maximum over $\delta \in [\delta_{\mathrm{lo}},\delta_{\mathrm{hi}}]$ is attained at $\{\delta_{\mathrm{lo}},\delta_{\mathrm{hi}}\}$.
+
+\emph{Part~\textup{(iv)}}. For $s \ge 2$, the function $f(y) = |y|^s$ is $C^2(\RR)$ with $f''(y) = s(s-1)|y|^{s-2}$, so Taylor's theorem at $y = a$ with Lagrange remainder gives~\eqref{eq:Rs-C2}.
+\end{proof}
+
+\begin{lemma}[Parameter-Derivative Bounds and Bessel and Laplacian Decay]\label{lem:lipschitz}
+For every $p \in [2,\infty)$ and every $t \ge 0$, the normalized characteristic function $\phit_p(2\sqrt{t})$ satisfies:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textup{(Uniform $p$-Lipschitz and $\alpha$-Lipschitz bounds)}
+\begin{equation}\label{eq:lip-7}
+\left|\frac{\partial}{\partial p}\phit_p(2\sqrt{t})\right| \le \frac{7}{p^2}, \qquad \left|\frac{\partial}{\partial \alpha}\phit_{2/\alpha}(2\sqrt{t})\right| \le \frac{7}{2} \qquad (\alpha = 2/p \in (0,1]).
+\end{equation}
+\item \textup{(Small-$t$ quadratic derivative bound)}
+\begin{equation}\label{eq:lip-M2}
+\left|\frac{\partial}{\partial p}\phit_p(2\sqrt{t})\right| \le \frac{M_2(p)}{4}\,t^2,
+\end{equation}
+where $M_2(p) := \int_0^\infty x^2\,|\partial_p g_p(x)|\,dx \le \kappa_p\bigl(|A(p)| + \frac{6}{p}|B(p)| + \frac{1}{p}(\frac{6}{p}(1+\frac{6}{p}) + 1)\bigr)$, with $A(p) = \frac{m_2'(p)}{m_2(p)} + \frac{2}{p^2}\psi(1+\frac{2}{p})$ and $B(p) = \frac{p}{2}\frac{m_2'(p)}{m_2(p)}$.
+\item \textup{(Large-$t$ derivative decay)} For all $t > 0$,
+\begin{equation}\label{eq:lip-K1}
+\left|\frac{\partial}{\partial p}\phit_p(2\sqrt{t})\right| \le \frac{K_1(p)}{t}, \qquad K_1(p) := \int_0^\infty \bigl|\mathcal{L}_x[\partial_p g_p](x)\bigr|\,dx.
+\end{equation}
+\item \textup{(Bessel and Laplacian decay)} For all $v > 0$,
+\begin{equation}\label{eq:CL-decay}
+|\phit_p(v)| \le \frac{C_L(p)}{v^2}, \qquad C_L(p) := \frac{2 p^2 m_2(p)}{e\,\Gamma(2/p)}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $\alpha := 2/p \in (0,1]$ and $y := (m_2(p) x)^{1/\alpha}$, so $g_p(x) = c_p e^{-y}$ and $g_p(x)\,dx = \frac{1}{\Gamma(\alpha)} y^{\alpha-1} e^{-y}\,dy$. From~\eqref{eq:m2-def} and $\psi(1+z) = \psi(z) + z^{-1}$, we have
+\[
+\frac{d}{d\alpha}\log m_2(2/\alpha) = 2\psi(2\alpha) - \psi(\alpha) = 2\psi(1+2\alpha) - \psi(1+\alpha),
+\]
+and $\frac{d}{d\alpha}\log c_{2/\alpha} = 2\psi(1+2\alpha) - 2\psi(1+\alpha)$. Differentiating $g_{2/\alpha}(x)$ with respect to $\alpha$ yields
+\[
+\partial_\alpha g_{2/\alpha}(x) = g_{2/\alpha}(x)\left[\delta_\psi(\alpha)\left(1 - \frac{y}{\alpha}\right) + \frac{y}{\alpha}\bigl(\log y - \psi(1+\alpha)\bigr)\right],
+\]
+where $\delta_\psi(\alpha) := 2\psi(1+2\alpha) - 2\psi(1+\alpha) > 0$. In the proof of Theorem~\ref{thm:phase}(ii) we established $2\psi_1(1+\alpha) - 4\psi_1(1+2\alpha) < 0$, so $\delta_\psi'(\alpha) = 4\psi_1(1+2\alpha) - 2\psi_1(1+\alpha) > 0$ on $(0,1]$, whence $\delta_\psi(\alpha) \le \delta_\psi(1) = 2\psi(3) - 2\psi(2) = 1$. Since $|J_0| \le 1$ and $\frac{1}{\Gamma(\alpha)}\int_0^\infty y^\alpha e^{-y}\,dy = \alpha$, the triangle inequality and Cauchy and Schwarz give
+\begin{align*}
+\left|\frac{\partial}{\partial \alpha}\phit_{2/\alpha}(2\sqrt{t})\right|
+&\le \int_0^\infty |\partial_\alpha g_{2/\alpha}(x)|\,dx \\
+&\le \delta_\psi(\alpha)\left(1 + \frac{1}{\alpha}\cdot \alpha\right) + \frac{1}{\Gamma(\alpha+1)}\int_0^\infty \bigl|\log y - \psi(1+\alpha)\bigr|\,y^\alpha e^{-y}\,dy \\
+&\le 2\,\delta_\psi(\alpha) + \sqrt{\psi_1(1+\alpha)} \le 2 + \sqrt{\psi_1(1)} = 2 + \frac{\pi}{\sqrt{6}} < \frac{7}{2}.
+\end{align*}
+Since $\partial_p \phit_p = -\frac{2}{p^2}\partial_\alpha \phit_{2/\alpha}$, this establishes both inequalities in~\eqref{eq:lip-7}.
+
+For~\textup{(ii)}, differentiating $\int_0^\infty g_p(x)\,dx = 1$ and $\int_0^\infty x g_p(x)\,dx = 1$ gives $\int_0^\infty \partial_p g_p(x)\,dx = \int_0^\infty x\,\partial_p g_p(x)\,dx = 0$, whence
+\[
+\partial_p \phit_p(2\sqrt{t}) = \int_0^\infty \bigl(J_0(2\sqrt{t x}) - 1 + t x\bigr)\,\partial_p g_p(x)\,dx.
+\]
+By Taylor's theorem and~\eqref{eq:univ-t-deriv} applied to $t \mapsto J_0(2\sqrt{t x})$, $|J_0(2\sqrt{t x}) - 1 + t x| \le \frac{1}{4} x^2 t^2$, proving $|\partial_p \phit_p(2\sqrt{t})| \le \frac{M_2(p)}{4} t^2$. Writing $\partial_p g_p(x) = g_p(x)(A(p) - B(p) y - \frac{1}{p} y\log y)$, using $\int_0^\infty x^2 g_p(x)\,dx = \kappa_p$, $\int_0^\infty x^2 y g_p(x)\,dx = 3\alpha\,\kappa_p$, and the elementary inequality $|y\log y| \le y^2 + 1$ for all $y > 0$ (as $\log y \le y$ for $y \ge 1$ and $|y\log y| \le e^{-1} < 1$ for $y \in (0,1)$) yields
+\[
+\int_0^\infty x^2 |y\log y|\,g_p(x)\,dx \le \int_0^\infty x^2(y^2 + 1)\,g_p(x)\,dx = \kappa_p\bigl((1+3\alpha)(3\alpha) + 1\bigr),
+\]
+establishing the explicit bound on $M_2(p)$.
+
+For~\textup{(iii)}, integrating $\partial_p \phit_p(2\sqrt{t}) = \int_0^\infty J_0(2\sqrt{t x})\,\partial_p g_p(x)\,dx$ by parts once via the identity $\mathcal{L}_x[J_0(2\sqrt{t x})] = -t J_0(2\sqrt{t x})$ (the boundary terms vanish at $0$ and $\infty$ because $p \ge 2$ gives $x (\partial_p g_p)'(x) = O(x^{p/2}|\log x|) \to 0$ as $x \to 0^+$) and applying $|J_0| \le 1$ yields~\eqref{eq:lip-K1}.
+
+For~\textup{(iv)}, applying the same integration by parts gives
+\[
+\phit_p(v) = \int_0^\infty J_0(v\sqrt{x}) g_p(x)\,dx = -\frac{4}{v^2}\int_0^\infty J_0(v\sqrt{x})\,\mathcal{L}_x[g_p](x)\,dx.
+\]
+Noting that $\mathcal{L}_x[g_p](x)$ changes sign once at $y = (m_2 x)^{p/2} = 1$, we obtain
+\begin{align*}
+|\phit_p(v)| &\le \frac{4}{v^2}\int_0^\infty \bigl|\mathcal{L}_x[g_p](x)\bigr|\,dx = \frac{4}{v^2}\cdot 2 \bigl|x g_p'(x)\bigr|_{y=1} \\
+&= \frac{8}{v^2}\cdot c_p \cdot \frac{p}{2}\,e^{-1} = \frac{4 p\,m_2(p)}{e\,\Gamma(1+2/p)\,v^2} = \frac{2 p^2 m_2(p)}{e\,\Gamma(2/p)\,v^2} = \frac{C_L(p)}{v^2}. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{lemma}[Scale-Mixture Representation and Jensen Domination]\label{lem:mixture}
+For every $p \in (0,\infty)$, there exists a positive random variable $R_p$ with probability density $f_{R_p}(r) = \frac{p}{\Gamma(1+2/p)}\,r^{p+1} e^{-r^p}$ ($r > 0$) such that
+\begin{equation}\label{eq:mixture}
+\varphi_p(u) = \EE\bigl[\varphi_\infty(u R_p)\bigr] \qquad \forall\, u \ge 0.
+\end{equation}
+Consequently, for every $p \in (0,\infty)$ and every $s \ge 1$,
+\begin{equation}\label{eq:jensen-dom}
+\Psi_p(s) \le \frac{2}{\CCp}\,\Psi_\infty(s).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Directly, $\int_0^\infty f_{R_p}(r)\,dr = \frac{1}{\Gamma(1+2/p)}\int_0^\infty y^{2/p} e^{-y}\,dy = 1$ (substituting $y = r^p$), and $\EE[R_p^{-2}] = \frac{p}{\Gamma(1+2/p)}\int_0^\infty r^{p-1} e^{-r^p}\,dr = \frac{1}{\Gamma(1+2/p)}$. Since $\varphi_\infty(u r) = \frac{2 J_1(u r)}{u r} = \frac{2}{r^2}\int_0^r \rho J_0(u\rho)\,d\rho$, Fubini's theorem gives
+\begin{align*}
+\EE[\varphi_\infty(u R_p)] &= \int_0^\infty J_0(u\rho)\,\rho \left(\int_\rho^\infty \frac{2}{r^2}\,\frac{p}{\Gamma(1+2/p)}\,r^{p+1} e^{-r^p}\,dr\right)d\rho \\
+&= \frac{2}{\Gamma(1+2/p)}\int_0^\infty J_0(u\rho)\,\rho e^{-\rho^p}\,d\rho.
+\end{align*}
+Substituting $x = \rho^2$ ($2\rho\,d\rho = dx$) yields $\frac{1}{\Gamma(1+2/p)}\int_0^\infty J_0(u\sqrt{x}) e^{-x^{p/2}}\,dx = \varphi_p(u)$, proving~\eqref{eq:mixture}.
+
+Applying Jensen's inequality ($y \mapsto |y|^s$ is convex for $s \ge 1$) to~\eqref{eq:mixture} and substituting $w = u r$ gives
+\begin{align*}
+\Phi_p(s) &= \frac{\Gamma(1+2/p)}{2}\,s \int_0^\infty u\,\bigl|\EE[\varphi_\infty(u R_p)]\bigr|^s\,du \\
+&\le \frac{\Gamma(1+2/p)}{2}\,s\,\EE\left[\int_0^\infty u\,|\varphi_\infty(u R_p)|^s\,du\right] \\
+&= \frac{\Gamma(1+2/p)}{2}\,s\,\EE[R_p^{-2}] \int_0^\infty w\,|\varphi_\infty(w)|^s\,dw = \frac{s}{2}\int_0^\infty w\,|\varphi_\infty(w)|^s\,dw = 2\,\Psi_\infty(s).
+\end{align*}
+Dividing both sides by $\CCp$ yields~\eqref{eq:jensen-dom}.
+\end{proof}
+
+\section{Complete Five-Region Proof of the Master Inequality \texorpdfstring{$\Psi_p(s) < 1$}{Psi\_p(s) < 1}}
+
+To prove Theorem~\ref{thm:main}, by Proposition~\ref{prop:reduction} it remains to establish $\Psi_p(s) < 1$ for all $(p,s) \in (2,\infty) \times [\CCp,\infty)$ and $\Psi_\infty(s) \le 1$ for all $s \ge 2$ (with strict inequality for $s > 2$). Since $\CCp > 1$ for all $p \in (2,\infty]$, Table~\ref{tab:regions} partitions the entire domain $\{(p,s) : p \in (2,\infty],\, s \ge \CCp\}$ into seven overlapping certified subregions (with gap-free coverage of $(2,\infty) \times [1,\infty)$ machine-checked in Lean~4.36.0 as \texttt{domain\_coverage\_zero\_gaps}).
+
+\begin{table}[h]
+\centering
+\caption{Gap-free partition of $\{(p,s) : p \in (2,\infty],\, s \ge \CCp\}$ and corresponding certificates.}
+\label{tab:regions}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Region & $p$-range & $s$-range & Certificate \& Method \\
+\midrule
+I-a & $(2,\, 2.003]$ & $[\CCp,\, 1.40]$ & CERT~1: Parseval $[0,10]$ + $D_0/D_2$ \\
+I-c & $(2,\, 2.03]$ & $[1.40,\, 2]$ & CERT~1: Zero-split $D_0/D_2$ + Gautschi \\
+I-b & $(2,\, 2.03]$ & $[2,\, \infty)$ & CERT~1: $C^2$ Taylor + Laguerre $E_2$ at $t_1=2$ \\
+II  & $[2.8,\, \infty)$ & $[\CCp,\, 2]$ & CERT~2: Sobolev and H\"older $H(p,s)$ \\
+III & $[10,\, \infty]$ & $[2,\, \infty)$ & CERT~3: Polydisc + Jensen + H\"older + Mill \\
+IVa & $[2.03,\, 10]$ & $[2,\, \infty)$ & CERT~4: Mill + $P_{19}^2$ $L^2$ tail + $C_L$ \\
+IVb & $[2.003,\, 2.8]$ & $[\CCp,\, 2]$ & CERT~5: Laplace $s$-scale + 2/4-corner $R_s$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Region~I: Near-Gaussian Regime \texorpdfstring{($p \in (2,2.003] \times [\CCp,1.40]$ and $(2,2.03] \times [1.40,\infty)$)}{(p near 2)}}
+
+Let $\varepsilon := p - 2 > 0$. By Minkowski's integral inequality applied to $g_p - g_2 = \int_2^p \partial_q g_q\,dq$ and $\mathcal{L}_x[g_p - g_2] = \int_2^p \mathcal{L}_x[\partial_q g_q]\,dq$, any uniform upper bounds on $q \in [2, p_{\max}]$ for $\int_0^\infty (\partial_q g_q)^2 e^x\,dx$, $2\int_0^\infty (\partial_q g_q)^2\,dx$, and $32\int_0^\infty (\mathcal{L}_x[\partial_q g_q])^2\,dx$ yield quadratic-in-$\varepsilon$ upper bounds on $E_2(p)$, $D_0(p)$, and $D_2(p)$. Certificate~1 establishes over $q \in [2, 2.003]$, $q \in [2, 2.03]$, and $q \in [2, 2.10]$ (integrating on $[0,30]$ for $E_2, D_0$ with analytic exponential tail $80 x^5 e^{-(2 m_2 - 1) x}$, and via $x = u^2$ on $[0.01, 4.5]$ for $D_2$ with near-origin and $x \ge 20.25$ analytic tails):
+\begin{align*}
+p \in (2, 2.003]:\quad & E_2(p) \le \frac{90}{1000}\varepsilon^2, \qquad D_0(p) \le \frac{68}{1000}\varepsilon^2, \qquad D_2(p) \le \frac{135}{10}\varepsilon^2, \\
+p \in (2, 2.03]:\quad & E_2(p) \le \frac{110}{1000}\varepsilon^2, \qquad D_0(p) \le \frac{78}{1000}\varepsilon^2, \qquad D_2(p) \le \frac{140}{10}\varepsilon^2, \\
+p \in (2, 2.10]:\quad & D_0(p) \le \frac{85}{1000}\varepsilon^2, \qquad D_2(p) \le \frac{150}{10}\varepsilon^2.
+\end{align*}
+
+Similarly, for the Laplace gain~\eqref{eq:gain-Hp}, Certificate~1 verifies $\partial_q H_q(x) \ge r_{\min}\,H_2'(x)$ for all $x \in (0, 8]$ (via double integration of $-\partial_q g_q(x) - r_{\min}(-\partial_q g_2(x))$ forward from $0$ to $2.50$ and backward from $24$ to $2.50$) with $r_{\min} = \frac{92}{100}$ on $[2, 2.003]$, $r_{\min} = \frac{85}{100}$ on $[2, 2.01]$, and $r_{\min} = \frac{75}{100}$ on $[2, 2.03]$. Since $H_p(x) > 0$ on $(8,\infty)$ and $0 < H_2'(x) \le 3 x e^{-x}$ for $x \ge 8$,~\eqref{eq:gain-Hp} and~\eqref{eq:gain-deriv-2} yield for all $s > 1$:
+\begin{equation}\label{eq:reg1-gain}
+\frac{s\bigl(1 - L_p(s)\bigr)}{\varepsilon} \ge \frac{r_{\min}}{2}\left(1 - (s-1)\log\frac{s}{s-1}\right) - \frac{s^2}{(s-1)^3}\int_8^\infty e^{-x/(s-1)} H_2'(x)\,dx.
+\end{equation}
+On $s \in (1, 2]$, $\frac{s^2}{(s-1)^3}\int_8^\infty e^{-x/(s-1)} H_2'(x)\,dx \le \frac{1}{10000}$ (since $H_2'(x) = \int_x^\infty (y-x)(-\partial_q g_2(y))\,dy \le 3 x e^{-x}$ for $x \ge 8$ and $8 s/(s-1) \ge 16$). On $s \ge 2$, using $1 - (s-1)\log\frac{s}{s-1} = \sum_{k=1}^\infty \frac{1}{k(k+1)s^k} \ge \frac{1}{2s}$ and noting that with $u = \frac{1}{s-1} \in (0,1]$ one has $(1+u)^3 e^{-8 u} \le 1$, the tail satisfies
+\begin{align*}
+\frac{s^2}{(s-1)^3}\int_8^\infty e^{-x/(s-1)} H_2'(x)\,dx &\le \frac{(1+u)^3 e^{-8 u}}{s}\int_8^\infty H_2'(x)\,dx \\
+&\le \frac{1}{s}\int_8^\infty \frac{(y-8)^2}{2}\bigl(-\partial_q g_2(y)\bigr)\,dy < \frac{7}{1000\,s}
+\end{align*}
+(direct elementary bound gives $\int_8^\infty H_2'(x)\,dx < 0.003 < \frac{7}{1000}$). Hence for all $p \in (2, 2.03]$ and all $s \ge 2$,
+\begin{equation}\label{eq:reg1-gain-sge2}
+\frac{s\bigl(1 - L_p(s)\bigr)}{\varepsilon} \ge \frac{g_{\mathrm{coeff}}}{s}, \qquad g_{\mathrm{coeff}} := \frac{r_{03}}{4} - \frac{7}{1000} = \frac{75}{400} - \frac{7}{1000} = \frac{1805}{10000}.
+\end{equation}
+
+Next, we establish the main-lobe enclosure $0 < \phit_p(2\sqrt{t}) < e^{-t}$ on $[0, 10]$ for all $p \in (2, 2.003]$ and on $[0, 2]$ for all $p \in (2, 2.03]$ directly from~\eqref{eq:laguerre-series} and~\eqref{eq:elln-deriv}. By Cauchy and Schwarz on $\ell_n(p) - \varepsilon \ell_n'(2) = \int_2^p \int_0^\infty L_n(x)(\partial_q g_q(x) - \partial_q g_2(x))\,dx\,dq$ and Parseval,
+\[
+\left|\sum_{n=2}^\infty \bigl(\ell_n(p) - \varepsilon\ell_n'(2)\bigr)\frac{t^n}{n!}\right| \le \varepsilon\,\Delta(p_{\max})\left(\sum_{n=2}^\infty \frac{t^{2n}}{(n!)^2}\right)^{1/2} = \varepsilon\,\Delta(p_{\max})\sqrt{I_0(2t) - 1 - t^2},
+\]
+where $\Delta(p_{\max}) := \sup_{q \in [2, p_{\max}]} \bigl(\int_0^\infty (\partial_q g_q(x) - \partial_q g_2(x))^2 e^x\,dx\bigr)^{1/2}$. Therefore, since $\ell_n'(2) = -\frac{1}{2n(n-1)} < 0$,
+\begin{align*}
+e^t\,\delta_p(2\sqrt{t}) &\le -\varepsilon\sum_{n=2}^\infty \frac{t^n}{2n(n-1)n!} + \varepsilon\,\Delta(p_{\max})\sqrt{I_0(2t) - 1 - t^2}, \\
+e^t\,\phit_p(2\sqrt{t}) &\ge 1 - \varepsilon\left(\sum_{n=2}^\infty \frac{t^n}{2n(n-1)n!} + \Delta(p_{\max})\sqrt{I_0(2t) - 1 - t^2}\right).
+\end{align*}
+Certificate~1 confirms the Parseval bounds
+\begin{align*}
+\Delta(2.003)\cdot\sup_{t \in (0,10]}\frac{\sqrt{I_0(2t)-1-t^2}}{\sum_{n\ge 2} t^n/(2n(n-1)n!)} &\le 0.68547 < 1, \\
+\frac{3}{1000}\left(\sum_{n\ge 2}\frac{10^n}{2n(n-1)n!} + \Delta(2.003)\sqrt{I_0(20)-101}\right) &< 1,
+\end{align*}
+proving $0 < \phit_p(2\sqrt{t}) < e^{-t}$ on $(0,10]$ for all $p \in (2,2.003]$; and similarly $\Delta(2.03) R_2 \le 0.14356 < 1$ proves $0 < \phit_p(2\sqrt{t}) < e^{-t}$ on $(0,2]$ for all $p \in (2,2.03]$.
+
+We now close the three subregions of Region~I via~\eqref{eq:formula2}:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \emph{Subregion~I-a ($p \in (2, 2.003]$, $s \in [\CCp, 1.40]$)}: Split $(0,\infty)$ at $t_1 = 10$ ($v_* = 2\sqrt{10}$). On $[0,10]$,~\eqref{eq:Rs-mainlobe} gives $R_s \le (s-1)|\delta_p|^s$, while on $[10,\infty)$,~\eqref{eq:Rs-global} gives $R_s \le 2|\delta_p|^s$. For any free weight $\lambda > 0$, H\"older's inequality with exponents $2/s$ and $2/(2-s)$ gives
+\begin{equation}\label{eq:I-holder}
+\int_0^\infty |\delta_p(2\sqrt{t})|^s\,dt = \frac{1}{2}\int_0^\infty |\delta_p(v)|^s v\,dv \le \frac{1}{2}\bigl(D_0(p) + \lambda D_2(p)\bigr)^{s/2} \left(\frac{\sqrt{\pi}}{4\sqrt{\lambda}}\,\frac{\Gamma(q - 1/2)}{\Gamma(q)}\right)^{1-s/2},
+\end{equation}
+where $q := \frac{s}{2-s} > 1$ (evaluated using $\int_0^\infty (1+\lambda v^4)^{-q} v\,dv = \frac{1}{4\sqrt{\lambda}} B(\frac{1}{2}, q-\frac{1}{2})$). On $[10,\infty)$, H\"older with $v^4|\delta_p(v)|^2$ gives
+\begin{equation}\label{eq:D2-tail}
+2s \int_{t_1}^\infty |\delta_p(2\sqrt{t})|^s\,dt = s\int_{v_*}^\infty |\delta_p(v)|^s v\,dv \le s\,D_2(p)^{s/2}\,v_*^{2-3s}\,2^{-(2-s)/2}
+\end{equation}
+(since $\int_{v_*}^\infty v^{1 - 4s/(2-s)}\,dv = \frac{2-s}{6s-4} v_*^{(4-6s)/(2-s)}$ and $(\frac{2-s}{6s-4})^{1-s/2} \le 2^{-(2-s)/2}$ for $s \in (1,2]$, as $\frac{2-s}{6s-4} \le \frac{1}{2}$ holds for all $s \ge 1$ because $4 - 2s \le 6s - 4 \iff s \ge 1$!). Dividing both terms by $\varepsilon$ leaves a factor $\varepsilon^{s-1} \le (\frac{3}{1000})^{s-1}$ and Certificate~1 verifies the ratio to~\eqref{eq:reg1-gain} is $\le 0.95490 < 1$ over $40$ subintervals covering $[1, 1.40]$.
+
+\item \emph{Subregion~I-c ($p \in (2, 2.03]$, $s \in [1.40, 2]$)}: Using the global bound~\eqref{eq:Rs-global} ($R_s \le 2|\delta_p|^s$ on all of $(0,\infty)$) and Gautschi's inequality~\cite{Gautschi1959} $\frac{\Gamma(q-1/2)}{\Gamma(q)} \le \frac{1}{\sqrt{q-1}} = \sqrt{\frac{2-s}{2(s-1)}}$ (valid for all $q > 1$) in~\eqref{eq:I-holder} on $[1.40, 1.99]$, and splitting at $t_1 = 4$ ($v_* = 4$) with~\eqref{eq:Rs-young} on $[0,4]$ and~\eqref{eq:D2-tail} on $[4,\infty)$ for $[1.99, 2]$, Certificate~1 verifies error/gain $\le 0.68030 < 1$ over $60$ subintervals.
+
+\item \emph{Subregion~I-b ($p \in (2, 2.03]$, $s \in [2,\infty)$)}: Set $s_{\mathrm{cut}} := \frac{45}{10}$ and use~\eqref{eq:reg1-gain-sge2} for the gain.
+For $s \in [2, s_{\mathrm{cut}}]$, since $\max(e^{-t},|\phit_p(2\sqrt{t})|) \le 1$,~\eqref{eq:Rs-C2} gives
+\[
+s\int_0^\infty R_s\,dt \le \frac{s^2(s-1)}{2}\int_0^\infty \delta_p(2\sqrt{t})^2\,dt = \frac{s^2(s-1)}{4}\,D_0(p) \le \frac{s^2(s-1)}{4}\,c_{0,03}\,\varepsilon^2.
+\]
+Dividing by $g_{\mathrm{coeff}}\,\varepsilon / s$ yields a ratio bounded by $\frac{s_{\mathrm{cut}}^3(s_{\mathrm{cut}}-1)}{4 g_{\mathrm{coeff}}} c_{0,03} \varepsilon_{03} \le 0.88612 < 1$.
+
+For $s \in [s_{\mathrm{cut}}, \infty)$, split $(0,\infty)$ at $t_1 = 2$. On $[0,2]$, we already established $0 < \phit_p(2\sqrt{t}) < e^{-t}$, so $\max(e^{-t},|\phit_p|) = e^{-t}$ and~\eqref{eq:Rs-C2} together with $\delta_p(2\sqrt{t})^2 \le e^{-2t} E_2(p)(I_0(2t)-1-t^2)$ yields
+\[
+s\int_0^2 R_s\,dt \le \frac{s^2(s-1)}{2}\,E_2(p)\int_0^2 e^{-s t}\bigl(I_0(2t) - 1 - t^2\bigr)\,dt.
+\]
+For every integer $n \ge 2$, $\frac{1}{(n!)^2} \le \frac{2^{2n-4}}{4\,(2n-4)!}$ (equality at $n=2$, and the step ratio satisfies $2(n+1)^2 \ge (2n-3)(n-1)$), so $I_0(2t)-1-t^2 = \sum_{n=2}^\infty \frac{t^{2n}}{(n!)^2} \le \frac{t^4}{4}\cosh(2t) \le \frac{t^4}{4} e^{2t}$ for all $t \ge 0$. Integrating on $[0,\infty)$ gives
+\[
+s\int_0^2 R_s\,dt \le \frac{s^2(s-1)}{8}\,E_2(p)\int_0^\infty t^4 e^{-(s-2)t}\,dt = \frac{3 s^2(s-1)}{(s-2)^5}\,E_2(p).
+\]
+On $[2,\infty)$, Cauchy and Schwarz yields the global bound $|\delta_p(2\sqrt{t})| \le \int_0^\infty |g_p(x)-e^{-x}|\,dx \le (\int_0^\infty (g_p-e^{-x})^2 e^x\,dx)^{1/2} = \sqrt{E_2(p)}$, whence $\max(e^{-t},|\phit_p(2\sqrt{t})|) \le e^{-2} + \sqrt{E_2(p)} \le e^{-2} + \sqrt{E_{2,03}}\,\varepsilon_{03} =: M_t$ for all $t \ge 2$. Applying~\eqref{eq:Rs-C2} on $[2,\infty)$ gives $s\int_2^\infty R_s\,dt \le \frac{s^2(s-1)}{4} M_t^{s-2} D_0(p)$. Dividing both contributions by $g_{\mathrm{coeff}}\,\varepsilon / s$ yields
+\[
+\frac{s\int_0^\infty R_s\,dt}{s(1-L_p(s))} \le \frac{3 E_{2,03}\,\varepsilon_{03}}{g_{\mathrm{coeff}}}\,\frac{s^3(s-1)}{(s-2)^5} + \frac{c_{0,03}\,\varepsilon_{03}}{4 g_{\mathrm{coeff}}}\,s^3(s-1)\,M_t^{s-2}.
+\]
+Both terms are strictly decreasing for $s \ge 4.5$ (since $\frac{3}{s}+\frac{1}{s-1} < \frac{5}{s-2}$ and $\frac{3}{4.5}+\frac{1}{3.5} < 0.96 < \log(1/M_t)$), and Certificate~1 evaluates their sum at $s = 4.5$ as $\le 0.15466 < 1$.
+\end{enumerate}
+
+\subsection{Region~II: Sobolev and H\"older Regime \texorpdfstring{($p \in [2.8,\infty)$, $s \in [\CCp, 2]$)}{(p >= 2.8, s <= 2)}}
+
+For any $p \in (2,\infty)$ and $s \in (1,2]$, applying H\"older's inequality to $\Phi_p(s)$ with exponents $2/s$ and $2/(2-s)$ against the weight $w(u) = (1 + \lambda u^2)^{-1}$ ($\lambda > 0$) yields
+\[
+\int_0^\infty u\,|\varphi_p(u)|^s\,du \le \bigl(J_0(p) + \lambda J_1(p)\bigr)^{s/2} \left(\int_0^\infty u\,(1+\lambda u^2)^{-s/(2-s)}\,du\right)^{1-s/2}.
+\]
+Evaluating the second integral $\int_0^\infty u(1+\lambda u^2)^{-s/(2-s)}\,du = \frac{2-s}{4(s-1)\lambda}$ and optimizing over $\lambda > 0$ at $\lambda_* = \frac{2-s}{2(s-1)}\frac{J_0(p)}{J_1(p)}$ gives $\Psi_p(s) \le H(p,s)$, where
+\begin{equation}\label{eq:H-sobolev}
+H(p,s) := \frac{s}{2\,\CCp}\left(\frac{s}{s-1}\right)^{s/2} J_0(p)^{s-1} J_1(p)^{1-s/2}.
+\end{equation}
+Differentiating $\log H(p,s)$ twice with respect to $s \in (1,2]$ gives the exact formula
+\begin{equation}\label{eq:H-convex}
+\frac{\partial^2}{\partial s^2}\log H(p,s) = -\frac{1}{s^2} + \frac{1}{s} - \frac{1}{2(s-1)} + \frac{s}{2(s-1)^2} - \frac{1}{2s} = \frac{(2-s)(2s-1)}{2 s^2 (s-1)^2} \ge 0.
+\end{equation}
+Hence $s \mapsto \log H(p,s)$ is convex on $[\CCp, 2]$, so its maximum over $[\CCp, 2]$ is attained at an endpoint $\CCp$ or $2$. At $s = 2$, $H(p,2) = 2 J_0(p)/\CCp = 2^{1-2/p}/\CCp < 1$ strictly by Theorem~\ref{thm:phase}(ii). At $s = \CCp$:
+\begin{itemize}[nosep]
+\item On $p \in [2.8, 30]$, Certificate~2 verifies $H(p,\CCp) \le 0.989749 < 1$ in $163$ adaptive one-dimensional boxes.
+\item On $p \in [30,\infty)$ ($\alpha = 2/p \in (0, 1/15]$), writing $H(2/\alpha, C_{\CC}(2/\alpha)) = 1 + O(\alpha)$ and bounding $\frac{d}{d\alpha}\log H(2/\alpha, C_{\CC}(2/\alpha))$ analytically via digamma enclosures on $[0, 1/15]$, Certificate~2 proves the derivative is $\le -0.061928 < 0$ on $(0,1/15]$, whence $H(p,\CCp) < H(\infty,2) = 1$ for all $p \ge 30$.
+\end{itemize}
+
+\subsection{Region~III: Large-\texorpdfstring{$p$}{p} and Polydisc Regime \texorpdfstring{($p \in [10,\infty]$, $s \in [2,\infty)$)}{(p >= 10, s >= 2)}}
+
+First, for $p = \infty$ we have $\Psi_\infty(s) = \frac{s}{4}\int_0^\infty x\,|2 J_1(x)/x|^s\,dx$. At $s = 2$, the Weber and Schafheitlin identity gives $\Psi_\infty(2) = 2\int_0^\infty J_1(x)^2 x^{-1}\,dx = 1$, and for every $s > 2$ strict inequality $\Psi_\infty(s) < 1$ holds (Oleszkiewicz and Pe\l{}czy\'nski~\cite{OleszkiewiczPelczynski2000}, and re-verified here quantitatively via Lemma~\ref{lem:sonine}). Using Lemma~\ref{lem:sonine}(i) for the tail $x \ge 40$ and rigorous interval quadrature on $[0,40]$, Certificate~3 establishes
+\[
+\Psi_\infty(2.2) \le 0.955160, \qquad \Psi_\infty(2.5) \le 0.919307, \qquad \max_{s \in [2.5, 4.5]} \Psi_\infty(s) \le 0.934123.
+\]
+We now cover all $p \in [10,\infty]$ and $s \in [2,\infty)$ in three substeps:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \emph{Subregion~III-a ($p \in [10,\infty)$, $s \in [2, 2.2]$ for $p \ge 40$ and $s \in [2, 2.5]$ for $p \in [10,40]$)}: By H\"older's inequality, $s \mapsto \log(\Psi_p(s)/s)$ is convex on $[2, s_1]$, whence
+\[
+\Psi_p(s) \le s \left(\frac{\Psi_p(2)}{2}\right)^{\frac{s_1-s}{s_1-2}} \left(\frac{\Psi_p(s_1)}{s_1}\right)^{\frac{s-2}{s_1-2}}.
+\]
+At $s = 2$, $\Psi_p(2) = 2^{1-2/p}/\CCp < 1$; at $s_1 \in \{2.2, 2.5\}$, Lemma~\ref{lem:mixture} gives $\Psi_p(s_1) \le \frac{2}{\CCp}\Psi_\infty(s_1)$. Certificate~3 verifies the log-convex bridge stays strictly below $1$ on both $p \in [40,\infty)$ ($s_1 = 2.2$) and $p \in [10,40]$ ($s_1 = 2.5$).
+\item \emph{Subregion~III-b ($p \in [10,\infty]$, $s \in [2.2, 4.5]$ for $p \ge 40$ and $s \in [2.5, 4.5]$ for $p \in [10,40]$)}: Immediate from Lemma~\ref{lem:mixture}: $\Psi_p(s) \le \frac{2}{\CCp}\Psi_\infty(s)$, which Certificate~3 checks is $< 1$ using $\CCp \ge C_{\CC}(40)$ on $[2.2, 4.5]$ and $\CCp \ge C_{\CC}(10)$ on $[2.5, 4.5]$.
+\item \emph{Subregion~III-c ($p \in [10,\infty]$, $s \in [4.5,\infty)$)}: Set $c_{\min} := \frac{152}{1000}$. Over $\alpha = 2/p \in [0, 1/5]$ (split into $20$ uniform intervals), Certificate~3 proves:
+\begin{itemize}[nosep]
+\item On $[0, 2.00]$: $P_6(t;p) \le e^{-t - c_{\min} t^2}$ (via $t^2$-factored $P_6 - T_7$ on $[0, 0.80]$ and midpoint plus derivative on $[0.80, 2.00]$) and $P_6(2.00;p) < 0$, so the first zero $t_0(p)$ of $\phit_p(2\sqrt{t})$ satisfies $t_0(p) < 2.00$ and $0 \le \phit_p(2\sqrt{t}) \le e^{-t - c_{\min} t^2}$ on $[0, t_0(p)]$.
+\item On $[1.80, 3.80]$: $|\phit_p(2\sqrt{t})| \le \frac{16}{100}$ via $P_{11} \le \phit_p \le P_{12}$ at $\alpha_m$ plus the universal derivative bounds $|\partial_\alpha \phit| \le \frac{7}{2}$ (Lemma~\ref{lem:lipschitz}(i)) and $|\partial_t \phit| \le 1$ (Lemma~\ref{lem:chebyshev}(ii)).
+\item On $[3.80, \infty)$: by the scale-mixture~\eqref{eq:mixture} split at $R_p = r_0 := \frac{72}{100}$, whenever $t \ge 3.80$ and $p \ge 10$ we have $u r_0 = \frac{2\sqrt{t}\,r_0}{\sqrt{m_2(p)}} \ge \frac{2\sqrt{3.80}\cdot 0.72}{\sqrt{m_2(10)}} > 3.8318 > j_{1,1}$, so $|\varphi_\infty(u R_p)| \le \frac{1325}{10000}$ on $\{R_p \ge r_0\}$ by Lemma~\ref{lem:sonine}(ii), while $\mathbb{P}(R_p < r_0) = \frac{1}{\Gamma(1+2/p)}\int_0^{r_0^p} y^{2/p} e^{-y}\,dy \le \frac{r_0^{p+2}}{\Gamma(1+2/p)} \le \frac{r_0^{12}}{\min_{\alpha \in [0,1/5]}\Gamma(1+\alpha)}$. Hence $|\phit_p(2\sqrt{t})| \le \frac{1325}{10000} + \frac{(72/100)^{12}}{\Gamma_{\min}} < \frac{16}{100}$ for all $t \ge 3.80$.
+\end{itemize}
+Combining the main lobe (Lemma~\ref{lem:mills}) and the tail ($\int_{t_0}^\infty |\phit_p|^s\,dt \le (\frac{16}{100})^{s-2}\int_0^\infty \phit_p^2\,dt \le \frac{1}{2}(\frac{16}{100})^{s-2}$ since $\Psi_p(2) \le 1$) gives for all $s \ge 4.5$:
+\[
+\Psi_p(s) < 1 - \frac{2 c_{\min}}{s + 6 c_{\min}} + \frac{s}{2}\left(\frac{16}{100}\right)^{s-2} =: U_{\mathrm{III}}(s).
+\]
+Since $\frac{1}{s} + \frac{1}{s + 6 c_{\min}} < \log\frac{100}{16}$ for all $s \ge 4.5$, the ratio $\frac{s(s+6 c_{\min})}{4 c_{\min}}(\frac{16}{100})^{s-2}$ is strictly decreasing in $s \ge 4.5$; Certificate~3 verifies $U_{\mathrm{III}}(4.5) \le 0.966869 < 1$, closing Region~III for all $s \ge 4.5$.
+\end{enumerate}
+
+\subsection{Region~IVa: Intermediate \texorpdfstring{$p \in [2.03, 10]$ and All $s \ge 2$}{p in [2.03, 10], s >= 2}}
+
+Fix a one-dimensional subinterval $[p_a, p_b] \subseteq [2.03, 10]$ with midpoint $p_m$ and half-width $\Delta p = (p_b - p_a)/2$, and let $c_{\mathrm{eff}} := \eta\,c_t(p_a) > 0$ (with $\eta \in \{\frac{50}{100}, \frac{70}{100}, \frac{82}{100}\}$). Certificate~4 establishes on each of $379$ adaptive boxes covering $[2.03, 10]$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item On $[0, t_1]$ (where $t_1$ is chosen near the first zero of $\phit_{p_m}$): $\phit_p(2\sqrt{t}) \le e^{-t - c_{\mathrm{eff}} t^2}$ (via $t^2$-factored $P_{10} - T_9$ on $[0, 0.90]$, and adaptive midpoint plus derivative enclosure with $|\partial_p \phit| \le \min(\frac{7}{p_a^2}, \frac{M_2}{4} t^2)$ on $[0.90, t_1]$).
+\item Using $P_{19}(t; p_m) - \varepsilon_p \ge 0$ verified on $[0, t_{\mathrm{pos}}] \subseteq [0, t_1]$ (where $\varepsilon_p = \Delta p \cdot 7/p_a^2$), the $L^2$ tail obeys
+\[
+T_2(p) := 2\int_{t_1}^\infty \phit_p(2\sqrt{t})^2\,dt \le \Psi_p(2) - 2\int_0^{t_{\mathrm{pos}}} \bigl(P_{19}(t;p_m) - \varepsilon_p\bigr)^2\,dt \le T_2^{\mathrm{up}}.
+\]
+\item On $[t_1, \infty)$: $|\phit_p(2\sqrt{t})| \le M := \frac{14}{100}$, certified on $[t_1, C_L(p_b)/(4M)]$ by $240$ midpoint evaluations and on $[C_L(p_b)/(4M), \infty)$ by Lemma~\ref{lem:lipschitz}(iv).
+\end{enumerate}
+Then for EVERY $s \ge 2$, combining Lemma~\ref{lem:mills} on $[0, t_1]$ with $s\int_{t_1}^\infty |\phit_p|^s\,dt \le \frac{s}{2} M^{s-2} T_2(p)$ gives
+\[
+\Psi_p(s) < 1 - \frac{2 c_{\mathrm{eff}}}{s + 6 c_{\mathrm{eff}}} + \frac{s}{2}\,M^{s-2}\,T_2^{\mathrm{up}}.
+\]
+Let $g(s) := \frac{s(s + 6 c_{\mathrm{eff}})}{4 c_{\mathrm{eff}}}\,M^{s-2}\,T_2^{\mathrm{up}}$. Differentiating $\log g(s)$ gives $\frac{1}{s} + \frac{1}{s + 6 c_{\mathrm{eff}}} - \log\frac{1}{M} < \frac{1}{2} + \frac{1}{2} - \log\frac{100}{14} = 1 - \log\frac{100}{14} < 0$ for all $s \ge 2$. Hence $g(s)$ is strictly decreasing on $[2,\infty)$, so $g(2) < 1 \iff T_2^{\mathrm{up}} < \frac{c_{\mathrm{eff}}}{1 + 3 c_{\mathrm{eff}}}$ implies $\Psi_p(s) < 1$ for ALL $s \in [2,\infty)$ simultaneously! Certificate~4 verifies $\max T_2^{\mathrm{up}} / \frac{c_{\mathrm{eff}}}{1 + 3 c_{\mathrm{eff}}} \le 0.997050 < 1$ across all $379$ boxes.
+
+\subsection{Region~IVb: Transition Regime \texorpdfstring{($p \in [2.003, 2.8]$, $s \in [\CCp, 2]$)}{(p in [2.003, 2.8], s <= 2)}}
+
+On $p \in [2.003, 2.8]$, Certificate~5 first certifies $K_1(q) = \int_0^\infty |\mathcal{L}_x[\partial_q g_q](x)|\,dx \le 1.1459 < \frac{25}{10}$ uniformly over $q \in [2, 2.8]$ (for Lemma~\ref{lem:lipschitz}(iii)). Then on each of $176$ adaptive $p$-slices $[p_a, p_b]$ (with $s$-range $[\CCp, 1.40]$ when $p_b \le 2.03$, since Subregion~I-c already covers $[1.40,2]$, and $[\CCp, 2]$ when $p_b > 2.03$), we bound $D_0(p)$ and $D_2(p)$ from above via the zero-cancellation positive-square integrals~\eqref{eq:D0-def} and~\eqref{eq:D2-def} (or the Region~I derivative bounds when $p_b \le 2.10$).
+
+For each $s$-subinterval $[s_a, s_b]$, we obtain a zero-cancellation lower bound on the Laplace gain $s(1 - L_p(s))$ via~\eqref{eq:gain-s-scale}, evaluating $L_p(s_a)$ from above by applying convexity of $z \mapsto (m_2(p)(s_a-1)z)^{p/2}$ in~\eqref{eq:Lp-z} on a grid split exactly at $z_{\mathrm{split}} = (m_2(p_b)(s_a-1))^{-1}$ (so no bin crosses the exponent switch at $u=1$), and taking the maximum with~\eqref{eq:reg1-gain} when $p_b \le 2.03$. We then certify $s\int_0^\infty R_s(e^{-t},\delta_p(2\sqrt{t}))\,dt < s(1 - L_p(s))$ by either:
+\begin{itemize}[nosep]
+\item \emph{Method~A (Global $D_0/D_2$ bound)}: applying~\eqref{eq:Rs-global} and~\eqref{eq:I-holder} with midpoint weight $\lambda > 0$ (and splitting at $v_* = 4\sqrt{2}$ on $s_a \ge 1.98$ via~\eqref{eq:Rs-young} and~\eqref{eq:D2-tail}); or
+\item \emph{Method~B (2-corner and 4-corner Riemann sum plus $D_2$ tail)}: splitting at $T_{\mathrm{cut}} = 24$ (for $p_b \le 2.25$) or $T_{\mathrm{cut}} = 20$ (for $p_b > 2.25$). On $[T_{\mathrm{cut}},\infty)$,~\eqref{eq:D2-tail} bounds the tail. On $[0, T_{\mathrm{cut}}]$, partitioned into $620$ non-uniform bins ($100$ on $[0,4]$, $220$ on $[4,12]$, $300$ on $[12, T_{\mathrm{cut}}]$), Lemma~\ref{lem:chebyshev}(i) and~\eqref{eq:univ-t-deriv} together with Lemma~\ref{lem:lipschitz}(i) through~(iv) enclose both $\phit_p(2\sqrt{t}) \in [p_{\mathrm{lo}},p_{\mathrm{hi}}]$ and $\delta_p(2\sqrt{t}) \in [\delta_{\mathrm{lo}},\delta_{\mathrm{hi}}]$ on each bin; Lemma~\ref{lem:laplace}(iii) then yields the exact two-corner upper bound when $e^{-t_b} + \delta_{\mathrm{lo}} \ge 0$ and the exact four-corner upper bound otherwise, using the minimum of the direct monotonic-in-$s$ formula, Young's bound~\eqref{eq:Rs-young}, and the main-lobe bound~\eqref{eq:Rs-mainlobe} at every corner.
+\end{itemize}
+Certificate~5 confirms $\Psi_p(s) < 1$ across all $176$ slices of Region~IVb, completing the proof of~\eqref{eq:master-Psi} and hence Theorem~\ref{thm:main}.
+
+\section{Independent Verification Architecture}
+
+Every computational and structural step of the proof is backed by a five-layer open-source MIT verification suite with continuous integration, hosted at
+\begin{center}
+\url{https://github.com/lluiseriksson/complex-lp-slicing-sharp-bound}.
+\end{center}
+The repository contains the following five verification layers:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \texttt{verify/verify\_zero\_float.py}: Zero-float FLINT-Arb~\cite{FLINT} interval-arithmetic verifier executing Certificates~0 through~5 with strict AST $(0,0,0)$ enforcement (zero floating-point literals, zero \texttt{float()} calls, zero floating-point library imports) and finiteness assertions preventing silent \texttt{NaN} propagation.
+\item \texttt{verify/hp\_check.py}: Independent $50$-digit \texttt{mpmath} verification of special values, digamma monotonicity series, Plancherel identities, Laplace convex-order identities, Sonine and P\'olya Bessel energies, asymptotic convergence of $A_{n,p}(a^{(n)})$ to $\CCp$, and multi-region checks of $\Psi_p(s) < 1$.
+\item \texttt{verify/check\_constants.py}: Automated cross-check confirming that every rational threshold and certified constant cited in this manuscript matches the script \texttt{verify/}\allowbreak\texttt{verify\_}\allowbreak\texttt{zero\_float.py} identically.
+\item \texttt{tests/test\_verification.py}: \texttt{pytest -W error} test suite enforcing AST $(0,0,0)$ and running adversarial negative controls (confirming $\Psi_{10}(1.1) > 1$ below the Case~1 threshold, $\Psi_{1.5}(2) > 1$ for $p < 2$, violation of $\CCp - 10^{-3}$ by $A_{400,4}(a^{(400)})$, failure of $H(2.5, C_{\CC}(2.5)) > 1$ below the Region~II boundary, and \texttt{NaN} rejection).
+\item \texttt{lean/ComplexLpSlicing.lean}: Pure \texttt{Init}-only Lean~4.36.0 formalization built with \texttt{-DwarningAsError=}\allowbreak\texttt{true} (zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and axioms contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$) proving the Case~1 and Case~2 dichotomy (\texttt{case\_}\allowbreak\texttt{dichotomy}), gap-free coverage of $(2,\infty)\times [1,\infty)$ by the seven certified subregions (\texttt{domain\_}\allowbreak\texttt{coverage\_}\allowbreak\texttt{zero\_gaps}), the Mill's ratio derivative numerator identity, Sobolev and H\"older log-convexity, strict monotonicity numerators for $\CCp$ and $\kappa_p$, and Sonine and P\'olya energy cancellation.
+\end{enumerate}
+
+\begin{thebibliography}{10}
+
+\bibitem{Ball1986}
+K.~Ball, \emph{Cube slicing in $\RR^n$}, Proc. Amer. Math. Soc. \textbf{97} (1986), 465--473.
+
+\bibitem{ENT2018}
+A.~Eskenazis, P.~Nayar, and T.~Tkocz, \emph{Gaussian mixtures: entropy and geometric inequalities}, Ann. Probab. \textbf{46} (2018), 2908--2945.
+
+\bibitem{FLINT}
+The FLINT team, \emph{FLINT: Fast Library for Number Theory}, Version 3.x / \texttt{python-flint} (incorporating Arb ball arithmetic), \url{https://flintlib.org/}.
+
+\bibitem{Gautschi1959}
+W.~Gautschi, \emph{Some elementary inequalities relating to the gamma and incomplete gamma function}, J. Math. Phys. \textbf{38} (1959), 77--81.
+
+\bibitem{JakimiukKonig2025}
+J.~Jakimiuk and H.~K\"onig, \emph{Maximal sections of the unit ball of $\ell_p^n(\CC)$ for $p > 2$}, Studia Math. \textbf{283} (2025), 177--201.
+
+\bibitem{KarlinNovikoff1963}
+S.~Karlin and A.~Novikoff, \emph{Generalized convex inequalities}, Pacific J. Math. \textbf{13} (1963), 1251--1279.
+
+\bibitem{Koldobsky2005}
+A.~Koldobsky, \emph{Fourier Analysis in Convex Geometry}, Mathematical Surveys and Monographs, vol.~116, Amer. Math. Soc., Providence, RI, 2005.
+
+\bibitem{KoldobskyZymonopoulou2003}
+A.~Koldobsky and M.~Zymonopoulou, \emph{Extremal sections of complex $l_p$-balls, $0 < p \le 2$}, Studia Math. \textbf{159} (2003), 185--194.
+
+\bibitem{KonigKoldobsky2011}
+H.~K\"onig and A.~Koldobsky, \emph{Volumes of low-dimensional slabs and sections in the cube}, Adv. in Appl. Math. \textbf{47} (2011), 894--907.
+
+\bibitem{MeyerPajor1988}
+M.~Meyer and A.~Pajor, \emph{Sections of the unit ball of $L_p^n$}, J. Funct. Anal. \textbf{80} (1988), 109--123.
+
+\bibitem{Oleszkiewicz2003}
+K.~Oleszkiewicz, \emph{On $p$-pseudostable random variables, Rosenthal spaces and $l_p^n$ ball slicing}, in Geometric Aspects of Functional Analysis, Lecture Notes in Math. \textbf{1807}, Springer, 2003, 188--210.
+
+\bibitem{OleszkiewiczPelczynski2000}
+K.~Oleszkiewicz and A.~Pe\l{}czy\'nski, \emph{Polydisc slicing in $\CC^n$}, Studia Math. \textbf{142} (2000), 281--294.
+
+\bibitem{Watson1944}
+G.~N.~Watson, \emph{A Treatise on the Theory of Bessel Functions}, 2nd ed., Cambridge Univ. Press, 1944.
+
+\end{thebibliography}
+
+\end{document}

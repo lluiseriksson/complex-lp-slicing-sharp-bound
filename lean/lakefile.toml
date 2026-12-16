@@ -1,0 +1,7 @@
+name = "complex_lp_slicing"
+version = "0.1.0"
+defaultTargets = ["ComplexLpSlicing"]
+
+[[lean_lib]]
+name = "ComplexLpSlicing"
+moreLeanArgs = ["-DwarningAsError=true"]
