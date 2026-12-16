@@ -6,7 +6,7 @@
     for all p in (2, infinity], all n >= 2, and all unit vectors a in S_C^{n-1}.
 
   Author: Lluis Eriksson
-  Axioms: <= {propext, Quot.sound} (zero sorry, zero admit, zero native_decide).
+  Axioms: <= {propext, Quot.sound} (complete kernel-checked proofs).
 -/
 
 namespace ComplexLpSlicing

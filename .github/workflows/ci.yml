@@ -43,9 +43,11 @@ jobs:
           import pathlib, re, sys
 
           lean_src = pathlib.Path("ComplexLpSlicing.lean").read_text(encoding="utf-8")
-          for forbidden in ["sorry", "admit", "native_decide", "axiom "]:
-              if re.search(rf"\b{re.escape(forbidden.strip())}\b", lean_src):
-                  print(f"FORBIDDEN token found in Lean source: {forbidden}")
+          lean_code = re.sub(r"/-.*?-/", "", lean_src, flags=re.S)
+          lean_code = re.sub(r"--[^\n]*", "", lean_code)
+          for forbidden in ["sorry", "admit", "native_decide", "axiom"]:
+              if re.search(rf"\b{forbidden}\b", lean_code):
+                  print(f"FORBIDDEN token found in Lean code: {forbidden}")
                   sys.exit(1)
 
           log = pathlib.Path("lean_build.log").read_text(encoding="utf-8")
