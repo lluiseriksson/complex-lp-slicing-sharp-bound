@@ -607,8 +607,9 @@ def cert_1_near_gaussian():
     assert Q(3, 100) * (sum_l2_2 + Delta_03 * i0_4_m.sqrt()) < arb(1)
 
     # 4) Region I-a: ALL p in (2, 2.003], ALL s in [C_C(p), 1.40] using t1 = 10.0 (vstar = 2 sqrt(10))
-    c0_003 = D0_003
-    c2_003 = D2_003
+    # Use the explicit printed rational upper bounds so every step is directly reproducible from the manuscript!
+    c0_003 = Q(68, 1000)
+    c2_003 = Q(135, 10)
     r_003 = Q(92, 100)
     eps_003 = Q(3, 1000)
     vs10 = arb(2) * arb(10).sqrt()
@@ -633,8 +634,8 @@ def cert_1_near_gaussian():
             worst_Ia = rat
 
     # 5) Region I-c: ALL p in (2, 2.03], ALL s in [1.40, 2.0] via zero-split D0/D2 + Gautschi Gamma(q-1/2)/Gamma(q) <= 1/sqrt(q-1)
-    c0_03 = D0_03
-    c2_03 = D2_03
+    c0_03 = Q(78, 1000)
+    c2_03 = Q(140, 10)
     r_03 = Q(75, 100)
     eps_03 = Q(3, 100)
     worst_Ic = arb(0)
@@ -662,9 +663,19 @@ def cert_1_near_gaussian():
             worst_Ic = rat
 
     # 6) Region I-b: ALL p in (2, 2.03], ALL s in [2, inf) via Taylor + Laguerre E2 split at t1=2
-    E2_b = E2_03
+    # Certify int_8^inf H'_2(x) dx = int_8^inf ((y-8)^2/2) (-d_q g_2(y)) dy < 7/1000 directly!
+    H2_tail = arb(0)
+    dy_h = arb(20) / arb(200)
+    for k in range(200):
+        ya = arb(8) + dy_h * arb(k)
+        yb = arb(8) + dy_h * arb(k + 1)
+        yiv = ya.union(yb)
+        H2_tail += (((yiv - arb(8)) ** 2) / arb(2)) * (-dg_dq_iv(arb(2), yiv)) * dy_h
+    assert arb_hi(H2_tail + Q(1, 100000)) < Q(7, 1000), f"H2_tail={H2_tail}"
+
+    E2_b = Q(110, 1000)
     g_coeff = r_03 / arb(4) - Q(7, 1000)
-    s_cut = Q(45, 10)
+    s_cut = arb(4)
     r_lo = (s_cut ** 3 * (s_cut - arb(1)) / arb(4)) * c0_03 * eps_03 / g_coeff
     M_t = (-arb(2)).exp() + E2_b.sqrt() * eps_03
     r_hi = (
@@ -853,7 +864,30 @@ def cert_3_large_p():
         for coef in reversed(poly_P[:7]):
             p6_end = p6_end * t200 + coef
         assert p6_end < arb(0), f"III-c P6(2.0) >= 0 on {a_iv}: {p6_end}"
-        # Sidelobe bridge [1.80, 3.80]: point evaluation at a_m + universal |d_alpha phi_tilde| <= 7/2 + |d_t phi_tilde| <= 1!
+        # Explicitly certify t_0(p) > 1.70: P_9(t; a_iv) > 0 on ALL [0, 1.70] (so [0, t_0] and [1.70, inf) overlap!)
+        mu9 = mu + [mu_k_alpha(a_iv, 7), mu_k_alpha(a_iv, 8), mu_k_alpha(a_iv, 9)]
+        cP9 = []
+        fact9 = arb(1)
+        for k in range(10):
+            if k > 0:
+                fact9 *= arb(k)
+            sign = arb(1) if (k % 2 == 0) else arb(-1)
+            cP9.append(sign * mu9[k] / (fact9 ** 2))
+        cP9_d = [arb(k) * cP9[k] for k in range(1, 10)]
+        for m in range(68):
+            ta = Q(170, 100) * arb(m) / arb(68)
+            tb = Q(170, 100) * arb(m + 1) / arb(68)
+            tm = (ta + tb) / arb(2)
+            h = (tb - ta) / arb(2)
+            tiv = ta.union(tb)
+            p9m = arb(0)
+            for coef in reversed(cP9):
+                p9m = p9m * tm + coef
+            dp9 = arb(0)
+            for coef in reversed(cP9_d):
+                dp9 = dp9 * tiv + coef
+            assert p9m - h * abs(dp9) > arb(0), f"III-c positivity failed a={a_iv}, t={tiv}"
+        # Sidelobe bridge [1.70, 3.80]: point evaluation at a_m + universal |d_alpha phi_tilde| <= 7/2 + |d_t phi_tilde| <= 1!
         am = (aa + ab) / arb(2)
         eps_a = (ab - aa) / arb(2) * Q(7, 2)
         mu_m = [mu_k_alpha(am, k) for k in range(13)]
@@ -864,9 +898,9 @@ def cert_3_large_p():
                 fact *= arb(k)
             sign = arb(1) if (k % 2 == 0) else arb(-1)
             cP12.append(sign * mu_m[k] / (fact ** 2))
-        for m in range(100):
-            ta = Q(180, 100) + Q(2, 100) * arb(m)
-            tb = Q(180, 100) + Q(2, 100) * arb(m + 1)
+        for m in range(105):
+            ta = Q(170, 100) + Q(2, 100) * arb(m)
+            tb = Q(170, 100) + Q(2, 100) * arb(m + 1)
             tm = (ta + tb) / arb(2)
             h = (tb - ta) / arb(2)
             p11m = arb(0)
@@ -886,8 +920,8 @@ def cert_3_large_p():
 
     print(
         f"[CERT 3 PASS] Psi_inf(2.2)<={psi_22.str(6)}, Psi_inf(2.5)<={psi_25.str(6)}, "
-        f"max[2.5,4.5]<={max_25_45.str(6)}, III-c@4.5<={arb_hi(val45).str(6)} "
-        f"({int((time.time()-t0)*1000)}ms)"
+        f"max[2.2,4.5]<={max_22_45.str(6)}, max[2.5,4.5]<={max_25_45.str(6)}, "
+        f"III-c@4.5<={arb_hi(val45).str(6)} ({int((time.time()-t0)*1000)}ms)"
     )
 
 
@@ -961,11 +995,16 @@ def try_cert_4_slice(pa, pb, M_bound):
         tm = (ta + tb) / arb(2)
         h = (tb - ta) / arb(2)
         em = (-tm - c * (tm ** 2)).exp()
-        D_m = eval_phi_pt(coeffs, tm) - em
-        Dp_m = eval_dphi_pt(coeffs, tm) + (arb(1) + arb(2) * c * tm) * em
+        eb = (-tb - c * (tb ** 2)).exp()
+        pm_val = eval_phi_pt(coeffs, tm)
+        dpm_val = eval_dphi_pt(coeffs, tm)
+        D_m = pm_val - em
+        Dp_m = dpm_val + (arb(1) + arb(2) * c * tm) * em
         p_lip = Lp if Lp < (M2_hi / arb(4)) * (tb ** 2) else (M2_hi / arb(4)) * (tb ** 2)
         D_hi = arb_hi(D_m + h * abs(Dp_m) + arb(3) * (h ** 2) / arb(2) + dp_half * p_lip)
-        if D_hi <= arb(0):
+        # Also verify lower bound phi_tilde_p(2 sqrt(t)) >= -exp(-t - c t^2) so |phi_tilde_p| <= exp(-t - c t^2)!
+        phi_lo = arb_lo(pm_val - h * abs(dpm_val) - (h ** 2) / arb(2) - dp_half * p_lip)
+        if D_hi <= arb(0) and phi_lo >= -eb:
             continue
         if tb - ta <= Q(1, 1000):
             return None
@@ -1354,9 +1393,10 @@ def cert_5_small_s_mid():
             pm = (pa + pb) / arb(2)
             stack.append((pm, pb))
             stack.append((pa, pm))
+    assert max_psi < arb(1), f"Cert 5 max_psi >= 1: {max_psi}"
     print(
         f"[CERT 5 PASS] Region IVb [2.003, 2.8] x [C_C(p), 2] in {boxes} 1D p-slices, "
-        f"K1<={K1_hi.str(5)}, max Psi<={max_psi.str(6)} ({int((time.time()-t0)*1000)}ms)"
+        f"K1<={K1_hi.str(5)}, max Psi<={max_psi.str(8)} ({int((time.time()-t0)*1000)}ms)"
     )
 
 

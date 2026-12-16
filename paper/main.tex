@@ -53,7 +53,7 @@ with strict inequality $A_{n,p}(a) < \CCp$ whenever $p \in (2,\infty)$ is finite
 
 \section{Introduction and Main Results}
 
-The study of extremal hyperplane sections of $\ell_p^n$ unit balls is a cornerstone of asymptotic convex geometry. In the real setting, Ball~\cite{Ball1986} proved that the maximal central hyperplane section of the unit cube $B_\infty^n(\RR)$ has volume $\sqrt{2}$, attained at the two-coordinate diagonal $(1,1,0,\dots,0)/\sqrt{2}$, while Meyer and Pajor~\cite{MeyerPajor1988} established that for $B_p^n(\RR)$ the coordinate hyperplane maximizes section volume for $1 \le p \le 2$ and minimizes it for $p > 2$. Remarkably, for real $B_p^n(\RR)$ with $p \in (2,\infty)$, no single simple family of directions maximizes section volume uniformly in $p$: Oleszkiewicz~\cite{Oleszkiewicz2003} showed that for $2 < p < p_0$ the main diagonal beats the two-coordinate diagonal, whereas for large finite $p$ the two-coordinate direction dominates, and determining the exact sharp dimension-free upper bound over all $p \in (2,\infty)$ remains delicate (see also Eskenazis, Nayar, and Tkocz~\cite{ENT2018} and K\"onig and Koldobsky~\cite{KonigKoldobsky2011}).
+The study of extremal hyperplane sections of $\ell_p^n$ unit balls is a cornerstone of asymptotic convex geometry. In the real setting, Ball~\cite{Ball1986} proved that the maximal central hyperplane section of the unit cube $B_\infty^n(\RR)$ has volume $\sqrt{2}$, attained at the two-coordinate diagonal $(1,1,0,\dots,0)/\sqrt{2}$, while Meyer and Pajor~\cite{MeyerPajor1988} established that for $B_p^n(\RR)$ the coordinate hyperplane maximizes section volume for $1 \le p \le 2$ and minimizes it for $p > 2$. For real $B_p^n(\RR)$ with $p \in (2,\infty)$, the maximizing direction depends sensitively on $p$ and $n$: Oleszkiewicz~\cite{Oleszkiewicz2003} showed that for $p$ near $2$ (specifically $2 < p < p_0$) the main diagonal yields larger sections than the two-coordinate diagonal, whereas Eskenazis, Nayar, and Tkocz~\cite{ENT2018} established the resilience of the two-coordinate maximizer for very large $p$ (see also K\"onig and Koldobsky~\cite{KonigKoldobsky2011}).
 
 In the complex setting, identify $\CC^n$ with $\RR^{2n}$ via its standard Euclidean structure, and for $p \in (0,\infty)$ define the complex $\ell_p^n$ unit ball
 \[
@@ -126,7 +126,7 @@ After reducing Theorem~\ref{thm:main} via a two-case projection and H\"older arg
 \item \textbf{Region~IVa (Intermediate $p$, $s \ge 2$)}: $p \in [2.03, 10]$, $s \in [2,\infty)$, closed uniformly in $s \ge 2$ by a one-dimensional Mill's ratio bound combined with an exact polynomial $L^2$ tail bound $T_2(p)$ and Bessel and Laplacian sidelobe decay.
 \item \textbf{Region~IVb (Transition regime)}: $p \in [2.003, 2.8]$, $s \in [\CCp, 2]$, closed by the exact Laplace convex-order gain together with a two-corner main-lobe and four-corner tail remainder bound.
 \end{itemize}
-Every finite-range enclosure is verified by a zero-float FLINT-Arb~\cite{FLINT} interval-arithmetic script (AST $(0,0,0)$: zero floating-point literals, zero \texttt{float()} calls, zero floating-point library imports), while the geometric dichotomy, algebraic monotonicity and Mill's ratio identities, and gap-free coverage of $(2,\infty) \times [1,\infty)$ by the five regions are machine-checked in pure \texttt{Init}-only Lean~4.36.0.
+Every finite-range enclosure is verified by a zero-float FLINT-Arb~\cite{FLINT} interval-arithmetic verifier (enforced by a strict zero-float AST audit with zero floating-point literals, zero \texttt{float()} calls, and zero floating-point library imports). A companion \texttt{Init}-only Lean~4.36.0 module independently machine-checks the Case~1 and Case~2 dichotomy, the exact polynomial identities used in the Mill's ratio, Sobolev convexity, monotonicity, and Sonine and P\'olya arguments, and gap-free coverage of $\{(p,s) : p > 2,\, s \ge \CCp\}$ by the five regions (subdivided into seven subregions in Table~\ref{tab:regions}); all analytic Bessel and Gamma enclosures are certified in FLINT-Arb.
 \end{remark}
 
 \section{Fourier Representation, Two-Case Reduction, and Proof of Theorem~\ref{thm:phase}}
@@ -198,7 +198,7 @@ where every exponent $s_j := |a_j|^{-2}$ satisfies $s_j > \CCp$. Consequently, i
 \begin{proof}
 By symmetry, reorder the coordinates so that $|a_1| = \max_{1 \le j \le n} |a_j| > 0$.
 
-\emph{Case~1}: Assume $|a_1|^2 \ge 1/\CCp$. If $a_2 = \dots = a_n = 0$, then $A_{n,p}(a) = A_{n,p}(e_1) = 1 < \CCp$ (by Theorem~\ref{thm:phase}(i), proved independently below). Otherwise, some other coordinate is nonzero, say $|a_2| > 0$. Consider the orthogonal projection $P_{e_1^\perp} : \CC^n \to \CC^{n-1}$, $P_{e_1^\perp}(z_1, z') = z'$, restricted to the complex hyperplane $a^\perp$. On $a^\perp$, $z_1 = -a_1^{-1}\sum_{j=2}^n z_j \overline{a_j}$, so $P_{e_1^\perp}|_{a^\perp}$ is a complex linear isomorphism from $a^\perp$ onto $\CC^{n-1}$ whose inverse map is $z' \mapsto (-a_1^{-1}\langle z', a'\rangle, z')$, where $a' = (a_2,\dots,a_n)$. For any complex vector $w \in \CC^{n-1}$, the Hermitian Gram matrix $I_{n-1} + |a_1|^{-2} a'(a')^*$ has eigenvalues $1$ (multiplicity $n-2$) and $1 + |a_1|^{-2}\|a'\|_2^2 = |a_1|^{-2}$ (multiplicity $1$). Hence the real Jacobian determinant of $P_{e_1^\perp}|_{a^\perp}$ equals $|a_1|^2$, and
+\emph{Case~1}: Assume $|a_1|^2 \ge 1/\CCp$. If $a_2 = \dots = a_n = 0$, then $A_{n,p}(a) = A_{n,p}(e_1) = 1 < \CCp$ (by Theorem~\ref{thm:phase}(i), proved independently below). Otherwise, some other coordinate is nonzero, say $|a_2| > 0$. Consider the orthogonal projection $P_{e_1^\perp} : \CC^n \to \CC^{n-1}$, $P_{e_1^\perp}(z_1, z') = z'$, restricted to the complex hyperplane $a^\perp$. On $a^\perp$, $z_1 = -\overline{a_1}^{-1}\sum_{j=2}^n z_j \overline{a_j}$, so $P_{e_1^\perp}|_{a^\perp}$ is a complex linear isomorphism from $a^\perp$ onto $\CC^{n-1}$ whose inverse map is $z' \mapsto (-\overline{a_1}^{-1}\langle z', a'\rangle, z')$, where $a' = (a_2,\dots,a_n)$. For any complex vector $w \in \CC^{n-1}$, the Hermitian Gram matrix $I_{n-1} + |a_1|^{-2} a'(a')^*$ has eigenvalues $1$ (multiplicity $n-2$) and $1 + |a_1|^{-2}\|a'\|_2^2 = |a_1|^{-2}$ (multiplicity $1$). Hence the real Jacobian determinant of $P_{e_1^\perp}|_{a^\perp}$ equals $|a_1|^2$, and
 \[
 \vol_{2n-2}\!\bigl(B_p^n(\CC) \cap a^\perp\bigr) = |a_1|^{-2}\,\vol_{2n-2}\!\Bigl(P_{e_1^\perp}\bigl(B_p^n(\CC) \cap a^\perp\bigr)\Bigr).
 \]
@@ -601,7 +601,7 @@ Dividing both sides by $\CCp$ yields~\eqref{eq:jensen-dom}.
 
 \section{Complete Five-Region Proof of the Master Inequality \texorpdfstring{$\Psi_p(s) < 1$}{Psi\_p(s) < 1}}
 
-To prove Theorem~\ref{thm:main}, by Proposition~\ref{prop:reduction} it remains to establish $\Psi_p(s) < 1$ for all $(p,s) \in (2,\infty) \times [\CCp,\infty)$ and $\Psi_\infty(s) \le 1$ for all $s \ge 2$ (with strict inequality for $s > 2$). Since $\CCp > 1$ for all $p \in (2,\infty]$, Table~\ref{tab:regions} partitions the entire domain $\{(p,s) : p \in (2,\infty],\, s \ge \CCp\}$ into seven overlapping certified subregions (with gap-free coverage of $(2,\infty) \times [1,\infty)$ machine-checked in Lean~4.36.0 as \texttt{domain\_coverage\_zero\_gaps}).
+To prove Theorem~\ref{thm:main}, by Proposition~\ref{prop:reduction} it remains to establish $\Psi_p(s) < 1$ for all $(p,s) \in (2,\infty) \times [\CCp,\infty)$ and $\Psi_\infty(s) \le 1$ for all $s \ge 2$ (with strict inequality for $s > 2$). Since $\CCp > 1$ for every $p \in (2,\infty]$ by Theorem~\ref{thm:phase}(i), every point $(p,s)$ with $p > 2$ and $s \ge \CCp$ satisfies $s > 1$ and lies in at least one of the five regions (subdivided into seven overlapping subregions) listed in Table~\ref{tab:regions}. The Lean~4.36.0 theorem \texttt{domain\_coverage\_above\_CC} formally verifies that for every rational threshold $C > 1$, every rational pair $(p,s)$ with $p > 2$ and $s \ge C$ falls into at least one of these seven subregions (specializing \texttt{domain\_coverage\_zero\_gaps} on $(2,\infty)\times[1,\infty)$).
 
 \begin{table}[h]
 \centering
@@ -640,7 +640,7 @@ On $s \in (1, 2]$, $\frac{s^2}{(s-1)^3}\int_8^\infty e^{-x/(s-1)} H_2'(x)\,dx \l
 \frac{s^2}{(s-1)^3}\int_8^\infty e^{-x/(s-1)} H_2'(x)\,dx &\le \frac{(1+u)^3 e^{-8 u}}{s}\int_8^\infty H_2'(x)\,dx \\
 &\le \frac{1}{s}\int_8^\infty \frac{(y-8)^2}{2}\bigl(-\partial_q g_2(y)\bigr)\,dy < \frac{7}{1000\,s}
 \end{align*}
-(direct elementary bound gives $\int_8^\infty H_2'(x)\,dx < 0.003 < \frac{7}{1000}$). Hence for all $p \in (2, 2.03]$ and all $s \ge 2$,
+(where Certificate~1 directly certifies $\int_8^\infty \frac{(y-8)^2}{2}(-\partial_q g_2(y))\,dy < \frac{7}{1000}$ via $200$ subintervals on $[8,28]$ plus a $10^{-5}$ tail bound). Hence for all $p \in (2, 2.03]$ and all $s \ge 2$,
 \begin{equation}\label{eq:reg1-gain-sge2}
 \frac{s\bigl(1 - L_p(s)\bigr)}{\varepsilon} \ge \frac{g_{\mathrm{coeff}}}{s}, \qquad g_{\mathrm{coeff}} := \frac{r_{03}}{4} - \frac{7}{1000} = \frac{75}{400} - \frac{7}{1000} = \frac{1805}{10000}.
 \end{equation}
@@ -671,18 +671,21 @@ where $q := \frac{s}{2-s} > 1$ (evaluated using $\int_0^\infty (1+\lambda v^4)^{
 \begin{equation}\label{eq:D2-tail}
 2s \int_{t_1}^\infty |\delta_p(2\sqrt{t})|^s\,dt = s\int_{v_*}^\infty |\delta_p(v)|^s v\,dv \le s\,D_2(p)^{s/2}\,v_*^{2-3s}\,2^{-(2-s)/2}
 \end{equation}
-(since $\int_{v_*}^\infty v^{1 - 4s/(2-s)}\,dv = \frac{2-s}{6s-4} v_*^{(4-6s)/(2-s)}$ and $(\frac{2-s}{6s-4})^{1-s/2} \le 2^{-(2-s)/2}$ for $s \in (1,2]$, as $\frac{2-s}{6s-4} \le \frac{1}{2}$ holds for all $s \ge 1$ because $4 - 2s \le 6s - 4 \iff s \ge 1$!). Dividing both terms by $\varepsilon$ leaves a factor $\varepsilon^{s-1} \le (\frac{3}{1000})^{s-1}$ and Certificate~1 verifies the ratio to~\eqref{eq:reg1-gain} is $\le 0.95490 < 1$ over $40$ subintervals covering $[1, 1.40]$.
+(since $\int_{v_*}^\infty v^{1 - 4s/(2-s)}\,dv = \frac{2-s}{6s-4} v_*^{(4-6s)/(2-s)}$ and $(\frac{2-s}{6s-4})^{1-s/2} \le 2^{-(2-s)/2}$ for $s \in (1,2]$, as $\frac{2-s}{6s-4} \le \frac{1}{2}$ holds for all $s \ge 1$). Dividing both terms by $\varepsilon$ leaves a factor $\varepsilon^{s-1} \le (\frac{3}{1000})^{s-1}$. Substituting the explicit rational upper bounds $c_{0,003} = \frac{68}{1000}$, $c_{2,003} = \frac{135}{10}$, $r_{003} = \frac{92}{100}$, and $\varepsilon_{003} = \frac{3}{1000}$, Certificate~1 verifies that the ratio of the remainder to~\eqref{eq:reg1-gain} is $\le 0.96344 < 1$ across $40$ uniform subintervals covering $[1, 1.40]$.
 
-\item \emph{Subregion~I-c ($p \in (2, 2.03]$, $s \in [1.40, 2]$)}: Using the global bound~\eqref{eq:Rs-global} ($R_s \le 2|\delta_p|^s$ on all of $(0,\infty)$) and Gautschi's inequality~\cite{Gautschi1959} $\frac{\Gamma(q-1/2)}{\Gamma(q)} \le \frac{1}{\sqrt{q-1}} = \sqrt{\frac{2-s}{2(s-1)}}$ (valid for all $q > 1$) in~\eqref{eq:I-holder} on $[1.40, 1.99]$, and splitting at $t_1 = 4$ ($v_* = 4$) with~\eqref{eq:Rs-young} on $[0,4]$ and~\eqref{eq:D2-tail} on $[4,\infty)$ for $[1.99, 2]$, Certificate~1 verifies error/gain $\le 0.68030 < 1$ over $60$ subintervals.
+\item \emph{Subregion~I-c ($p \in (2, 2.03]$, $s \in [1.40, 2]$)}: Using the global bound~\eqref{eq:Rs-global} ($R_s \le 2|\delta_p|^s$ on all of $(0,\infty)$) and Gautschi's inequality~\cite{Gautschi1959} $\frac{\Gamma(q-1/2)}{\Gamma(q)} \le \frac{1}{\sqrt{q-1}} = \sqrt{\frac{2-s}{2(s-1)}}$ (valid for all $q > 1$) in~\eqref{eq:I-holder} on $[1.40, 1.99]$, and splitting at $t_1 = 4$ ($v_* = 4$) with~\eqref{eq:Rs-young} on $[0,4]$ and~\eqref{eq:D2-tail} on $[4,\infty)$ for $[1.99, 2]$, Certificate~1 evaluates the explicit rational caps $c_{0,03} = \frac{78}{1000}$, $c_{2,03} = \frac{140}{10}$, $r_{03} = \frac{75}{100}$, and $\varepsilon_{03} = \frac{3}{100}$ over $60$ uniform subintervals, confirming error/gain $\le 0.74241 < 1$.
 
-\item \emph{Subregion~I-b ($p \in (2, 2.03]$, $s \in [2,\infty)$)}: Set $s_{\mathrm{cut}} := \frac{45}{10}$ and use~\eqref{eq:reg1-gain-sge2} for the gain.
-For $s \in [2, s_{\mathrm{cut}}]$, since $\max(e^{-t},|\phit_p(2\sqrt{t})|) \le 1$,~\eqref{eq:Rs-C2} gives
+\item \emph{Subregion~I-b ($p \in (2, 2.03]$, $s \in [2,\infty)$)}: Set $s_{\mathrm{cut}} := 4$, use the explicit rational caps $c_{0,03} = \frac{78}{1000}$, $E_{2,03} = \frac{110}{1000}$, $\varepsilon_{03} = \frac{3}{100}$, and use~\eqref{eq:reg1-gain-sge2} with $g_{\mathrm{coeff}} = \frac{1805}{10000}$ for the gain.
+For $s \in [2, 4]$, since $\max(e^{-t},|\phit_p(2\sqrt{t})|) \le 1$,~\eqref{eq:Rs-C2} gives
 \[
 s\int_0^\infty R_s\,dt \le \frac{s^2(s-1)}{2}\int_0^\infty \delta_p(2\sqrt{t})^2\,dt = \frac{s^2(s-1)}{4}\,D_0(p) \le \frac{s^2(s-1)}{4}\,c_{0,03}\,\varepsilon^2.
 \]
-Dividing by $g_{\mathrm{coeff}}\,\varepsilon / s$ yields a ratio bounded by $\frac{s_{\mathrm{cut}}^3(s_{\mathrm{cut}}-1)}{4 g_{\mathrm{coeff}}} c_{0,03} \varepsilon_{03} \le 0.88612 < 1$.
+Dividing by $g_{\mathrm{coeff}}\,\varepsilon / s$ yields a ratio bounded at $s = s_{\mathrm{cut}} = 4$ by
+\[
+\frac{4^3 \cdot 3 \cdot \frac{78}{1000} \cdot \frac{3}{100}}{4 \cdot \frac{1805}{10000}} = \frac{11232}{18050} \le 0.62227 < 1.
+\]
 
-For $s \in [s_{\mathrm{cut}}, \infty)$, split $(0,\infty)$ at $t_1 = 2$. On $[0,2]$, we already established $0 < \phit_p(2\sqrt{t}) < e^{-t}$, so $\max(e^{-t},|\phit_p|) = e^{-t}$ and~\eqref{eq:Rs-C2} together with $\delta_p(2\sqrt{t})^2 \le e^{-2t} E_2(p)(I_0(2t)-1-t^2)$ yields
+For $s \in [4, \infty)$, split $(0,\infty)$ at $t_1 = 2$. On $[0,2]$, we already established $0 < \phit_p(2\sqrt{t}) < e^{-t}$, so $\max(e^{-t},|\phit_p|) = e^{-t}$ and~\eqref{eq:Rs-C2} together with $\delta_p(2\sqrt{t})^2 \le e^{-2t} E_2(p)(I_0(2t)-1-t^2)$ yields
 \[
 s\int_0^2 R_s\,dt \le \frac{s^2(s-1)}{2}\,E_2(p)\int_0^2 e^{-s t}\bigl(I_0(2t) - 1 - t^2\bigr)\,dt.
 \]
@@ -690,11 +693,11 @@ For every integer $n \ge 2$, $\frac{1}{(n!)^2} \le \frac{2^{2n-4}}{4\,(2n-4)!}$ 
 \[
 s\int_0^2 R_s\,dt \le \frac{s^2(s-1)}{8}\,E_2(p)\int_0^\infty t^4 e^{-(s-2)t}\,dt = \frac{3 s^2(s-1)}{(s-2)^5}\,E_2(p).
 \]
-On $[2,\infty)$, Cauchy and Schwarz yields the global bound $|\delta_p(2\sqrt{t})| \le \int_0^\infty |g_p(x)-e^{-x}|\,dx \le (\int_0^\infty (g_p-e^{-x})^2 e^x\,dx)^{1/2} = \sqrt{E_2(p)}$, whence $\max(e^{-t},|\phit_p(2\sqrt{t})|) \le e^{-2} + \sqrt{E_2(p)} \le e^{-2} + \sqrt{E_{2,03}}\,\varepsilon_{03} =: M_t$ for all $t \ge 2$. Applying~\eqref{eq:Rs-C2} on $[2,\infty)$ gives $s\int_2^\infty R_s\,dt \le \frac{s^2(s-1)}{4} M_t^{s-2} D_0(p)$. Dividing both contributions by $g_{\mathrm{coeff}}\,\varepsilon / s$ yields
+On $[2,\infty)$, Cauchy and Schwarz yields the global bound $|\delta_p(2\sqrt{t})| \le \int_0^\infty |g_p(x)-e^{-x}|\,dx \le (\int_0^\infty (g_p-e^{-x})^2 e^x\,dx)^{1/2} = \sqrt{E_2(p)}$, whence $\max(e^{-t},|\phit_p(2\sqrt{t})|) \le e^{-2} + \sqrt{E_2(p)} \le e^{-2} + \sqrt{110/1000}\cdot\frac{3}{100} =: M_t < 0.1453$ for all $t \ge 2$. Applying~\eqref{eq:Rs-C2} on $[2,\infty)$ gives $s\int_2^\infty R_s\,dt \le \frac{s^2(s-1)}{4} M_t^{s-2} D_0(p)$. Dividing both contributions by $g_{\mathrm{coeff}}\,\varepsilon / s$ yields
 \[
 \frac{s\int_0^\infty R_s\,dt}{s(1-L_p(s))} \le \frac{3 E_{2,03}\,\varepsilon_{03}}{g_{\mathrm{coeff}}}\,\frac{s^3(s-1)}{(s-2)^5} + \frac{c_{0,03}\,\varepsilon_{03}}{4 g_{\mathrm{coeff}}}\,s^3(s-1)\,M_t^{s-2}.
 \]
-Both terms are strictly decreasing for $s \ge 4.5$ (since $\frac{3}{s}+\frac{1}{s-1} < \frac{5}{s-2}$ and $\frac{3}{4.5}+\frac{1}{3.5} < 0.96 < \log(1/M_t)$), and Certificate~1 evaluates their sum at $s = 4.5$ as $\le 0.15466 < 1$.
+Both terms are strictly decreasing for $s \ge 4$ (since $\frac{3}{s}+\frac{1}{s-1} < \frac{5}{s-2}$ for all $s > 2$ and $\frac{3}{4}+\frac{1}{3} = \frac{13}{12} < \log(1/M_t)$), and at $s = 4$ their sum evaluates directly to $\le 0.34222 < 1$ (confirmed by Certificate~1).
 \end{enumerate}
 
 \subsection{Region~II: Sobolev and H\"older Regime \texorpdfstring{($p \in [2.8,\infty)$, $s \in [\CCp, 2]$)}{(p >= 2.8, s <= 2)}}
@@ -703,15 +706,15 @@ For any $p \in (2,\infty)$ and $s \in (1,2]$, applying H\"older's inequality to 
 \[
 \int_0^\infty u\,|\varphi_p(u)|^s\,du \le \bigl(J_0(p) + \lambda J_1(p)\bigr)^{s/2} \left(\int_0^\infty u\,(1+\lambda u^2)^{-s/(2-s)}\,du\right)^{1-s/2}.
 \]
-Evaluating the second integral $\int_0^\infty u(1+\lambda u^2)^{-s/(2-s)}\,du = \frac{2-s}{4(s-1)\lambda}$ and optimizing over $\lambda > 0$ at $\lambda_* = \frac{2-s}{2(s-1)}\frac{J_0(p)}{J_1(p)}$ gives $\Psi_p(s) \le H(p,s)$, where
+Evaluating the second integral $\int_0^\infty u(1+\lambda u^2)^{-s/(2-s)}\,du = \frac{2-s}{4(s-1)\lambda}$, optimizing over $\lambda > 0$ at $\lambda_* = \frac{2-s}{2(s-1)}\frac{J_0(p)}{J_1(p)}$, and recalling $\Psi_p(s) = \frac{\Gamma(1+2/p)}{2\,\CCp}\,s\int_0^\infty u|\varphi_p(u)|^s\,du$ gives $\Psi_p(s) \le H(p,s)$, where
 \begin{equation}\label{eq:H-sobolev}
-H(p,s) := \frac{s}{2\,\CCp}\left(\frac{s}{s-1}\right)^{s/2} J_0(p)^{s-1} J_1(p)^{1-s/2}.
+H(p,s) := \frac{\Gamma(1+2/p)\,s}{4\,\CCp}\left(\frac{s}{s-1}\right)^{s/2} J_0(p)^{s-1} J_1(p)^{1-s/2}.
 \end{equation}
 Differentiating $\log H(p,s)$ twice with respect to $s \in (1,2]$ gives the exact formula
 \begin{equation}\label{eq:H-convex}
-\frac{\partial^2}{\partial s^2}\log H(p,s) = -\frac{1}{s^2} + \frac{1}{s} - \frac{1}{2(s-1)} + \frac{s}{2(s-1)^2} - \frac{1}{2s} = \frac{(2-s)(2s-1)}{2 s^2 (s-1)^2} \ge 0.
+\frac{\partial^2}{\partial s^2}\log H(p,s) = -\frac{1}{s^2} + \frac{1}{2s} - \frac{1}{2(s-1)} + \frac{1}{2(s-1)^2} = \frac{(2-s)(2s-1)}{2 s^2 (s-1)^2} \ge 0.
 \end{equation}
-Hence $s \mapsto \log H(p,s)$ is convex on $[\CCp, 2]$, so its maximum over $[\CCp, 2]$ is attained at an endpoint $\CCp$ or $2$. At $s = 2$, $H(p,2) = 2 J_0(p)/\CCp = 2^{1-2/p}/\CCp < 1$ strictly by Theorem~\ref{thm:phase}(ii). At $s = \CCp$:
+Hence $s \mapsto \log H(p,s)$ is convex on $[\CCp, 2]$, so its maximum over $[\CCp, 2]$ is attained at an endpoint $\CCp$ or $2$. At $s = 2$, $H(p,2) = \Gamma(1+2/p)\,J_0(p)/\CCp = 2^{1-2/p}/\CCp < 1$ strictly by Theorem~\ref{thm:phase}(ii). At $s = \CCp$:
 \begin{itemize}[nosep]
 \item On $p \in [2.8, 30]$, Certificate~2 verifies $H(p,\CCp) \le 0.989749 < 1$ in $163$ adaptive one-dimensional boxes.
 \item On $p \in [30,\infty)$ ($\alpha = 2/p \in (0, 1/15]$), writing $H(2/\alpha, C_{\CC}(2/\alpha)) = 1 + O(\alpha)$ and bounding $\frac{d}{d\alpha}\log H(2/\alpha, C_{\CC}(2/\alpha))$ analytically via digamma enclosures on $[0, 1/15]$, Certificate~2 proves the derivative is $\le -0.061928 < 0$ on $(0,1/15]$, whence $H(p,\CCp) < H(\infty,2) = 1$ for all $p \ge 30$.
@@ -719,25 +722,29 @@ Hence $s \mapsto \log H(p,s)$ is convex on $[\CCp, 2]$, so its maximum over $[\C
 
 \subsection{Region~III: Large-\texorpdfstring{$p$}{p} and Polydisc Regime \texorpdfstring{($p \in [10,\infty]$, $s \in [2,\infty)$)}{(p >= 10, s >= 2)}}
 
-First, for $p = \infty$ we have $\Psi_\infty(s) = \frac{s}{4}\int_0^\infty x\,|2 J_1(x)/x|^s\,dx$. At $s = 2$, the Weber and Schafheitlin identity gives $\Psi_\infty(2) = 2\int_0^\infty J_1(x)^2 x^{-1}\,dx = 1$, and for every $s > 2$ strict inequality $\Psi_\infty(s) < 1$ holds (Oleszkiewicz and Pe\l{}czy\'nski~\cite{OleszkiewiczPelczynski2000}, and re-verified here quantitatively via Lemma~\ref{lem:sonine}). Using Lemma~\ref{lem:sonine}(i) for the tail $x \ge 40$ and rigorous interval quadrature on $[0,40]$, Certificate~3 establishes
-\[
-\Psi_\infty(2.2) \le 0.955160, \qquad \Psi_\infty(2.5) \le 0.919307, \qquad \max_{s \in [2.5, 4.5]} \Psi_\infty(s) \le 0.934123.
-\]
-We now cover all $p \in [10,\infty]$ and $s \in [2,\infty)$ in three substeps:
+First, for $p = \infty$ we have $\Psi_\infty(s) = \frac{s}{4}\int_0^\infty x\,|2 J_1(x)/x|^s\,dx$. At $s = 2$, the Weber and Schafheitlin identity gives $\Psi_\infty(2) = 2\int_0^\infty J_1(x)^2 x^{-1}\,dx = 1$, and for every $s > 2$ strict inequality $\Psi_\infty(s) < 1$ holds (Oleszkiewicz and Pe\l{}czy\'nski~\cite{OleszkiewiczPelczynski2000}, and re-verified here quantitatively via Lemma~\ref{lem:sonine}). Using Lemma~\ref{lem:sonine}(i) for the tail $x \ge 40$ and rigorous interval quadrature on $[0,40]$ ($4800$ bins on $[0,12]$ plus $1400$ bins on $[12,40]$), Certificate~3 establishes
+\begin{align*}
+\Psi_\infty(2.2) &\le 0.955160, & \Psi_\infty(2.5) &\le 0.919307, \\
+\max_{s \in [2.2, 4.5]} \Psi_\infty(s) &\le 0.963937, & \max_{s \in [2.5, 4.5]} \Psi_\infty(s) &\le 0.934123,
+\end{align*}
+the suprema over $[2.2, 4.5]$ and $[2.5, 4.5]$ being verified over $115$ uniform $s$-subintervals. We now cover all $p \in [10,\infty]$ and $s \in [2,\infty)$ in three substeps:
 \begin{enumerate}[label=\textup{(\alph*)}]
-\item \emph{Subregion~III-a ($p \in [10,\infty)$, $s \in [2, 2.2]$ for $p \ge 40$ and $s \in [2, 2.5]$ for $p \in [10,40]$)}: By H\"older's inequality, $s \mapsto \log(\Psi_p(s)/s)$ is convex on $[2, s_1]$, whence
+\item \emph{Subregion~III-a ($s \in [2, 2.2]$ for $p \in [40,\infty]$, and $s \in [2, 2.5]$ for $p \in [10,40]$)}: By H\"older's inequality, $s \mapsto \log(\Psi_p(s)/s)$ is convex on $[2, s_1]$, so writing $s = 2 + \theta(s_1 - 2)$ ($\theta \in [0,1]$), $A := \Psi_p(2) = 2^{1-2/p}/\CCp$, and $B := \frac{2}{\CCp}\Psi_\infty(s_1) \ge \Psi_p(s_1)$ (Lemma~\ref{lem:mixture}), we have
 \[
-\Psi_p(s) \le s \left(\frac{\Psi_p(2)}{2}\right)^{\frac{s_1-s}{s_1-2}} \left(\frac{\Psi_p(s_1)}{s_1}\right)^{\frac{s-2}{s_1-2}}.
+\log \Psi_p(s) \le g(\theta) := \log\Bigl(1 + \tfrac{s_1 - 2}{2}\theta\Bigr) + (1-\theta)\log A + \theta \log\Bigl(\tfrac{2}{s_1} B\Bigr).
 \]
-At $s = 2$, $\Psi_p(2) = 2^{1-2/p}/\CCp < 1$; at $s_1 \in \{2.2, 2.5\}$, Lemma~\ref{lem:mixture} gives $\Psi_p(s_1) \le \frac{2}{\CCp}\Psi_\infty(s_1)$. Certificate~3 verifies the log-convex bridge stays strictly below $1$ on both $p \in [40,\infty)$ ($s_1 = 2.2$) and $p \in [10,40]$ ($s_1 = 2.5$).
-\item \emph{Subregion~III-b ($p \in [10,\infty]$, $s \in [2.2, 4.5]$ for $p \ge 40$ and $s \in [2.5, 4.5]$ for $p \in [10,40]$)}: Immediate from Lemma~\ref{lem:mixture}: $\Psi_p(s) \le \frac{2}{\CCp}\Psi_\infty(s)$, which Certificate~3 checks is $< 1$ using $\CCp \ge C_{\CC}(40)$ on $[2.2, 4.5]$ and $\CCp \ge C_{\CC}(10)$ on $[2.5, 4.5]$.
+Recall from the proof of Theorem~\ref{thm:phase}(ii) that $f(\alpha) = -\log\Psi_{2/\alpha}(2)$ is strictly concave on $[0,1]$ with $f'(1/5) = \log 2 + 2\psi(6/5) - 2\psi(7/5) > 0$, so $p \mapsto \Psi_p(2)$ is strictly increasing on $[10,\infty]$.
+For $p \in [40,\infty]$ and $s_1 = 2.2$, $g$ is strictly concave in $\theta$ with $g(0) = \log A \le 0$ (strictly $< 0$ for finite $p$), and $g'(0) = \frac{1}{10} + \log\frac{2}{2.2} + \log\frac{B}{A} < 0$ whenever $B/A < \exp(-(\frac{1}{10} + \log\frac{2}{2.2}))$. Since $B/A \le \frac{2}{C_{\CC}(40)}\Psi_\infty(2.2)/\Psi_{40}(2)$, Certificate~3 verifies this strict inequality, proving $\Psi_p(s) < 1$ on $[2, 2.2]$ for all finite $p \ge 40$ and on $(2, 2.2]$ for $p = \infty$.
+For $p \in [10,40]$ and $s_1 = 2.5$, writing $\rho := \max_{\theta \in [0,1]}(1 + \theta/4)(4/5)^\theta$ (attained at $\theta_* = (\log(5/4))^{-1} - 4$) gives $\Psi_p(s) \le \rho \max(A, B) \le \rho \max(\Psi_{40}(2), \frac{2}{C_{\CC}(10)}\Psi_\infty(2.5))$; Certificate~3 verifies $\rho < e^{63/10000}$ and both products are strictly $< 1$.
+\item \emph{Subregion~III-b ($s \in [2.2, 4.5]$ for $p \in [40,\infty]$, and $s \in [2.5, 4.5]$ for $p \in [10,40]$)}: Immediate from Lemma~\ref{lem:mixture} and the certified suprema above: Certificate~3 verifies $\frac{2}{C_{\CC}(40)} \max_{[2.2,4.5]} \Psi_\infty < 1$ and $\frac{2}{C_{\CC}(10)} \max_{[2.5,4.5]} \Psi_\infty < 1$.
 \item \emph{Subregion~III-c ($p \in [10,\infty]$, $s \in [4.5,\infty)$)}: Set $c_{\min} := \frac{152}{1000}$. Over $\alpha = 2/p \in [0, 1/5]$ (split into $20$ uniform intervals), Certificate~3 proves:
 \begin{itemize}[nosep]
-\item On $[0, 2.00]$: $P_6(t;p) \le e^{-t - c_{\min} t^2}$ (via $t^2$-factored $P_6 - T_7$ on $[0, 0.80]$ and midpoint plus derivative on $[0.80, 2.00]$) and $P_6(2.00;p) < 0$, so the first zero $t_0(p)$ of $\phit_p(2\sqrt{t})$ satisfies $t_0(p) < 2.00$ and $0 \le \phit_p(2\sqrt{t}) \le e^{-t - c_{\min} t^2}$ on $[0, t_0(p)]$.
-\item On $[1.80, 3.80]$: $|\phit_p(2\sqrt{t})| \le \frac{16}{100}$ via $P_{11} \le \phit_p \le P_{12}$ at $\alpha_m$ plus the universal derivative bounds $|\partial_\alpha \phit| \le \frac{7}{2}$ (Lemma~\ref{lem:lipschitz}(i)) and $|\partial_t \phit| \le 1$ (Lemma~\ref{lem:chebyshev}(ii)).
+\item On $[0, 1.70]$: $P_9(t;\alpha_{\mathrm{iv}}) > 0$ over $68$ uniform $t$-bins, proving $t_0(p) > 1.70$.
+\item On $[0, 2.00]$: $P_6(t;p) \le e^{-t - c_{\min} t^2}$ (via $t^2$-factored $P_6 - T_7$ on $[0, 0.80]$ and midpoint plus derivative on $[0.80, 2.00]$) and $P_6(2.00;p) < 0$, so the first zero $t_0(p)$ of $\phit_p(2\sqrt{t})$ satisfies $1.70 < t_0(p) < 2.00$ and $0 \le \phit_p(2\sqrt{t}) \le e^{-t - c_{\min} t^2}$ on $[0, t_0(p)]$.
+\item On $[1.70, 3.80]$: $|\phit_p(2\sqrt{t})| \le \frac{16}{100}$ over $105$ uniform $t$-bins via $P_{11} \le \phit_p \le P_{12}$ at $\alpha_m$ plus the universal derivative bounds $|\partial_\alpha \phit| \le \frac{7}{2}$ (Lemma~\ref{lem:lipschitz}(i)) and $|\partial_t \phit| \le 1$ (Lemma~\ref{lem:chebyshev}(ii)).
 \item On $[3.80, \infty)$: by the scale-mixture~\eqref{eq:mixture} split at $R_p = r_0 := \frac{72}{100}$, whenever $t \ge 3.80$ and $p \ge 10$ we have $u r_0 = \frac{2\sqrt{t}\,r_0}{\sqrt{m_2(p)}} \ge \frac{2\sqrt{3.80}\cdot 0.72}{\sqrt{m_2(10)}} > 3.8318 > j_{1,1}$, so $|\varphi_\infty(u R_p)| \le \frac{1325}{10000}$ on $\{R_p \ge r_0\}$ by Lemma~\ref{lem:sonine}(ii), while $\mathbb{P}(R_p < r_0) = \frac{1}{\Gamma(1+2/p)}\int_0^{r_0^p} y^{2/p} e^{-y}\,dy \le \frac{r_0^{p+2}}{\Gamma(1+2/p)} \le \frac{r_0^{12}}{\min_{\alpha \in [0,1/5]}\Gamma(1+\alpha)}$. Hence $|\phit_p(2\sqrt{t})| \le \frac{1325}{10000} + \frac{(72/100)^{12}}{\Gamma_{\min}} < \frac{16}{100}$ for all $t \ge 3.80$.
 \end{itemize}
-Combining the main lobe (Lemma~\ref{lem:mills}) and the tail ($\int_{t_0}^\infty |\phit_p|^s\,dt \le (\frac{16}{100})^{s-2}\int_0^\infty \phit_p^2\,dt \le \frac{1}{2}(\frac{16}{100})^{s-2}$ since $\Psi_p(2) \le 1$) gives for all $s \ge 4.5$:
+Because $t_0(p) > 1.70$, the tail $[t_0(p), \infty)$ is contained in $[1.70, \infty)$, where $|\phit_p(2\sqrt{t})| \le \frac{16}{100}$. Combining the main lobe (Lemma~\ref{lem:mills}) and the tail ($\int_{t_0}^\infty |\phit_p|^s\,dt \le (\frac{16}{100})^{s-2}\int_0^\infty \phit_p^2\,dt \le \frac{1}{2}(\frac{16}{100})^{s-2}$ since $\Psi_p(2) \le 1$) gives for all $s \ge 4.5$:
 \[
 \Psi_p(s) < 1 - \frac{2 c_{\min}}{s + 6 c_{\min}} + \frac{s}{2}\left(\frac{16}{100}\right)^{s-2} =: U_{\mathrm{III}}(s).
 \]
@@ -748,7 +755,7 @@ Since $\frac{1}{s} + \frac{1}{s + 6 c_{\min}} < \log\frac{100}{16}$ for all $s \
 
 Fix a one-dimensional subinterval $[p_a, p_b] \subseteq [2.03, 10]$ with midpoint $p_m$ and half-width $\Delta p = (p_b - p_a)/2$, and let $c_{\mathrm{eff}} := \eta\,c_t(p_a) > 0$ (with $\eta \in \{\frac{50}{100}, \frac{70}{100}, \frac{82}{100}\}$). Certificate~4 establishes on each of $379$ adaptive boxes covering $[2.03, 10]$:
 \begin{enumerate}[label=\textup{(\roman*)}]
-\item On $[0, t_1]$ (where $t_1$ is chosen near the first zero of $\phit_{p_m}$): $\phit_p(2\sqrt{t}) \le e^{-t - c_{\mathrm{eff}} t^2}$ (via $t^2$-factored $P_{10} - T_9$ on $[0, 0.90]$, and adaptive midpoint plus derivative enclosure with $|\partial_p \phit| \le \min(\frac{7}{p_a^2}, \frac{M_2}{4} t^2)$ on $[0.90, t_1]$).
+\item On $[0, t_1]$ (where $t_1$ is chosen near the first zero of $\phit_{p_m}$): $|\phit_p(2\sqrt{t})| \le e^{-t - c_{\mathrm{eff}} t^2}$. Specifically, on $[0, 0.90]$, Lemma~\ref{lem:chebyshev}(ii) ($|\partial_t \phit_p| \le 1$) gives the lower bound $\phit_p(2\sqrt{t}) \ge 1 - t \ge \frac{1}{10} > 0$, while $t^2$-factored $P_{10} - T_9 < 0$ establishes $\phit_p(2\sqrt{t}) \le e^{-t - c_{\mathrm{eff}} t^2}$. On $[0.90, t_1]$, adaptive midpoint and derivative enclosures with $|\partial_p \phit| \le \min(\frac{7}{p_a^2}, \frac{M_2}{4} t^2)$ certify both $\phit_p(2\sqrt{t}) \le e^{-t - c_{\mathrm{eff}} t^2}$ and $\phit_p(2\sqrt{t}) \ge -e^{-t - c_{\mathrm{eff}} t^2}$.
 \item Using $P_{19}(t; p_m) - \varepsilon_p \ge 0$ verified on $[0, t_{\mathrm{pos}}] \subseteq [0, t_1]$ (where $\varepsilon_p = \Delta p \cdot 7/p_a^2$), the $L^2$ tail obeys
 \[
 T_2(p) := 2\int_{t_1}^\infty \phit_p(2\sqrt{t})^2\,dt \le \Psi_p(2) - 2\int_0^{t_{\mathrm{pos}}} \bigl(P_{19}(t;p_m) - \varepsilon_p\bigr)^2\,dt \le T_2^{\mathrm{up}}.
@@ -759,7 +766,7 @@ Then for EVERY $s \ge 2$, combining Lemma~\ref{lem:mills} on $[0, t_1]$ with $s\
 \[
 \Psi_p(s) < 1 - \frac{2 c_{\mathrm{eff}}}{s + 6 c_{\mathrm{eff}}} + \frac{s}{2}\,M^{s-2}\,T_2^{\mathrm{up}}.
 \]
-Let $g(s) := \frac{s(s + 6 c_{\mathrm{eff}})}{4 c_{\mathrm{eff}}}\,M^{s-2}\,T_2^{\mathrm{up}}$. Differentiating $\log g(s)$ gives $\frac{1}{s} + \frac{1}{s + 6 c_{\mathrm{eff}}} - \log\frac{1}{M} < \frac{1}{2} + \frac{1}{2} - \log\frac{100}{14} = 1 - \log\frac{100}{14} < 0$ for all $s \ge 2$. Hence $g(s)$ is strictly decreasing on $[2,\infty)$, so $g(2) < 1 \iff T_2^{\mathrm{up}} < \frac{c_{\mathrm{eff}}}{1 + 3 c_{\mathrm{eff}}}$ implies $\Psi_p(s) < 1$ for ALL $s \in [2,\infty)$ simultaneously! Certificate~4 verifies $\max T_2^{\mathrm{up}} / \frac{c_{\mathrm{eff}}}{1 + 3 c_{\mathrm{eff}}} \le 0.997050 < 1$ across all $379$ boxes.
+Let $g(s) := \frac{s(s + 6 c_{\mathrm{eff}})}{4 c_{\mathrm{eff}}}\,M^{s-2}\,T_2^{\mathrm{up}}$. Differentiating $\log g(s)$ gives $\frac{1}{s} + \frac{1}{s + 6 c_{\mathrm{eff}}} - \log\frac{1}{M} < \frac{1}{2} + \frac{1}{2} - \log\frac{100}{14} = 1 - \log\frac{100}{14} < 0$ for all $s \ge 2$. Hence $g(s)$ is strictly decreasing on $[2,\infty)$, so $g(2) < 1 \iff T_2^{\mathrm{up}} < \frac{c_{\mathrm{eff}}}{1 + 3 c_{\mathrm{eff}}}$ implies $\Psi_p(s) < 1$ for every $s \in [2,\infty)$ simultaneously. Certificate~4 verifies $\max T_2^{\mathrm{up}} / \frac{c_{\mathrm{eff}}}{1 + 3 c_{\mathrm{eff}}} \le 0.997050 < 1$ across all $379$ boxes.
 
 \subsection{Region~IVb: Transition Regime \texorpdfstring{($p \in [2.003, 2.8]$, $s \in [\CCp, 2]$)}{(p in [2.003, 2.8], s <= 2)}}
 
@@ -772,7 +779,30 @@ For each $s$-subinterval $[s_a, s_b]$, we obtain a zero-cancellation lower bound
 \end{itemize}
 Certificate~5 confirms $\Psi_p(s) < 1$ across all $176$ slices of Region~IVb, completing the proof of~\eqref{eq:master-Psi} and hence Theorem~\ref{thm:main}.
 
-\section{Independent Verification Architecture}
+\section{Independent Verification Architecture and Certificate Specification}
+
+Table~\ref{tab:certs} summarizes the exact discretization grids, analytic tails, rational thresholds, and certified output bounds for Certificates~0 through~5 in \texttt{verify/verify\_zero\_float.py}, synchronized digit-for-digit with the text of Section~4.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Complete specification of FLINT-Arb Certificates~0 through~5 ($30$-digit ball arithmetic).}
+\label{tab:certs}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Cert & Domain & Discretization \& Tails & Certified Output \\
+\midrule
+0 & $x \ge j_{1,1}$ & $400$ bins on $[3.8317,7]$; $E(7), E(40)$ & $\max|2J_1/x| \le 0.132314 < \frac{1325}{10000}$ \\
+1 & Region~I & $2400$ bins $[0,30]$ ($E_2,D_0$); $2400$ $u$-bins ($D_2$) & I-a $\le 0.96344$, I-c $\le 0.74241$, \\
+  &          & $40$ $s$-bins (I-a), $60$ (I-c), $s_{\mathrm{cut}}=4$ (I-b) & I-b $\le (0.62227,\, 0.34222)$ \\
+2 & Region~II & $163$ boxes $[2.8,30]$; digamma $\alpha \le \frac{1}{15}$ & $\max H \le 0.989749$; deriv $\le -0.061928$ \\
+3 & Region~III & $4800+1400$ bins $[0,40]$; $115$ $s$-bins; $20$ $\alpha$-bins & $\max_{[2.2,4.5]}\Psi_\infty \le 0.963937$; \\
+  &            & $68$ $t$-bins $[0,1.70]$, $105$ $[1.70,3.80]$, $r_0=\frac{72}{100}$ & III-c$@4.5 \le 0.966869$ \\
+4 & Region~IVa & $379$ boxes $[2.03,10]$; $P_{19}^2$ + $240$ tail bins & $\max T_2^{\mathrm{up}}/\mathrm{rhs} \le 0.997050$ \\
+5 & Region~IVb & $176$ $p$-slices $[2.003,2.8]$; $620$ $t$-bins $[0,T_{\mathrm{cut}}]$ & $K_1 \le 1.1459 < \frac{25}{10}$; $\max \Psi_p < 1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Every computational and structural step of the proof is backed by a five-layer open-source MIT verification suite with continuous integration, hosted at
 \begin{center}
@@ -780,11 +810,11 @@ Every computational and structural step of the proof is backed by a five-layer o
 \end{center}
 The repository contains the following five verification layers:
 \begin{enumerate}[label=\textup{(\arabic*)}]
-\item \texttt{verify/verify\_zero\_float.py}: Zero-float FLINT-Arb~\cite{FLINT} interval-arithmetic verifier executing Certificates~0 through~5 with strict AST $(0,0,0)$ enforcement (zero floating-point literals, zero \texttt{float()} calls, zero floating-point library imports) and finiteness assertions preventing silent \texttt{NaN} propagation.
+\item \texttt{verify/verify\_zero\_float.py}: Zero-float FLINT-Arb~\cite{FLINT} interval-arithmetic verifier executing Certificates~0 through~5 under a strict zero-float AST audit (zero floating-point literals, zero \texttt{float()} calls, zero floating-point library imports) with finiteness assertions preventing silent \texttt{NaN} propagation.
 \item \texttt{verify/hp\_check.py}: Independent $50$-digit \texttt{mpmath} verification of special values, digamma monotonicity series, Plancherel identities, Laplace convex-order identities, Sonine and P\'olya Bessel energies, asymptotic convergence of $A_{n,p}(a^{(n)})$ to $\CCp$, and multi-region checks of $\Psi_p(s) < 1$.
 \item \texttt{verify/check\_constants.py}: Automated cross-check confirming that every rational threshold and certified constant cited in this manuscript matches the script \texttt{verify/}\allowbreak\texttt{verify\_}\allowbreak\texttt{zero\_float.py} identically.
-\item \texttt{tests/test\_verification.py}: \texttt{pytest -W error} test suite enforcing AST $(0,0,0)$ and running adversarial negative controls (confirming $\Psi_{10}(1.1) > 1$ below the Case~1 threshold, $\Psi_{1.5}(2) > 1$ for $p < 2$, violation of $\CCp - 10^{-3}$ by $A_{400,4}(a^{(400)})$, failure of $H(2.5, C_{\CC}(2.5)) > 1$ below the Region~II boundary, and \texttt{NaN} rejection).
-\item \texttt{lean/ComplexLpSlicing.lean}: Pure \texttt{Init}-only Lean~4.36.0 formalization built with \texttt{-DwarningAsError=}\allowbreak\texttt{true} (zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and axioms contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$) proving the Case~1 and Case~2 dichotomy (\texttt{case\_}\allowbreak\texttt{dichotomy}), gap-free coverage of $(2,\infty)\times [1,\infty)$ by the seven certified subregions (\texttt{domain\_}\allowbreak\texttt{coverage\_}\allowbreak\texttt{zero\_gaps}), the Mill's ratio derivative numerator identity, Sobolev and H\"older log-convexity, strict monotonicity numerators for $\CCp$ and $\kappa_p$, and Sonine and P\'olya energy cancellation.
+\item \texttt{tests/test\_verification.py}: \texttt{pytest -W error} test suite enforcing the zero-float AST audit and running adversarial negative controls (confirming $\Psi_{10}(1.1) > 1$ below the Case~1 threshold, $\Psi_{1.5}(2) > 1$ for $p < 2$, violation of $\CCp - 10^{-3}$ by $A_{400,4}(a^{(400)})$, failure of $H(2.5, C_{\CC}(2.5)) > 1$ below the Region~II boundary, and \texttt{NaN} rejection).
+\item \texttt{lean/ComplexLpSlicing.lean}: Pure \texttt{Init}-only Lean~4.36.0 formalization built with \texttt{-DwarningAsError=}\allowbreak\texttt{true} (zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and axioms contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$) machine-checking the Case~1 and Case~2 dichotomy (\texttt{case\_}\allowbreak\texttt{dichotomy}), gap-free coverage above $C > 1$ by the seven certified subregions (\texttt{domain\_}\allowbreak\texttt{coverage\_}\allowbreak\texttt{above\_CC}), the Mill's ratio derivative numerator identity, Sobolev and H\"older log-convexity, strict monotonicity numerators for $\CCp$ and $\kappa_p$, and Sonine and P\'olya energy cancellation. As noted in Section~1, this module formalizes the structural and algebraic layer while the transcendental Bessel and Gamma enclosures are certified in FLINT-Arb.
 \end{enumerate}
 
 \begin{thebibliography}{10}

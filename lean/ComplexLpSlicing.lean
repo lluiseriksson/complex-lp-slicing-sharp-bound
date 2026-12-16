@@ -158,6 +158,12 @@ theorem domain_coverage_zero_gaps (p s : RatQ) (hp : RatQ.lt r2 p) (hs : RatQ.le
       | inr hp_ge_10 =>
         exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hp_ge_10, hs_ge_2⟩)))))
 
+/-- Specialization to the theorem domain s >= C_C(p) > 1: for any threshold cc > 1,
+    every rational point (p, s) with p > 2 and s >= cc lies in a certified subregion. -/
+theorem domain_coverage_above_CC (p s cc : RatQ) (hp : RatQ.lt r2 p)
+    (hcc : RatQ.lt r1 cc) (hs : RatQ.le cc s) : inCertifiedDomain p s :=
+  domain_coverage_zero_gaps p s hp (RatQ.le_trans (RatQ.lt_imp_le hcc) hs)
+
 /-!
   SECTION 3: Exact Mill's Ratio Derivative Identity
   For h(z) = ((2 z^2 + 2) / (z (2 z^2 + 3))) e^{-z^2} - sqrt(pi) erfc(z),
@@ -318,6 +324,7 @@ end ComplexLpSlicing
 
 #print axioms ComplexLpSlicing.case_dichotomy
 #print axioms ComplexLpSlicing.domain_coverage_zero_gaps
+#print axioms ComplexLpSlicing.domain_coverage_above_CC
 #print axioms ComplexLpSlicing.mills_ratio_derivative_numerator
 #print axioms ComplexLpSlicing.sobolev_log_convexity_numerator
 #print axioms ComplexLpSlicing.C_C_monotonicity_term_neg
