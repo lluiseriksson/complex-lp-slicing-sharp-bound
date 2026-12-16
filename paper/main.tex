@@ -53,7 +53,7 @@ with strict inequality $A_{n,p}(a) < \CCp$ whenever $p \in (2,\infty)$ is finite
 
 \section{Introduction and Main Results}
 
-The study of extremal hyperplane sections of $\ell_p^n$ unit balls is a cornerstone of asymptotic convex geometry. In the real setting, Ball~\cite{Ball1986} proved that the maximal central hyperplane section of the unit cube $B_\infty^n(\RR)$ has volume $\sqrt{2}$, attained at the two-coordinate diagonal $(1,1,0,\dots,0)/\sqrt{2}$, while Meyer and Pajor~\cite{MeyerPajor1988} established that for $B_p^n(\RR)$ the coordinate hyperplane maximizes section volume for $1 \le p \le 2$ and minimizes it for $p > 2$. For real $B_p^n(\RR)$ with $p \in (2,\infty)$, the maximizing direction depends sensitively on $p$ and $n$: Oleszkiewicz~\cite{Oleszkiewicz2003} showed that for $p$ near $2$ (specifically $2 < p < p_0$) the main diagonal yields larger sections than the two-coordinate diagonal, whereas Eskenazis, Nayar, and Tkocz~\cite{ENT2018} established the resilience of the two-coordinate maximizer for very large $p$ (see also K\"onig and Koldobsky~\cite{KonigKoldobsky2011}).
+The study of extremal hyperplane sections of $\ell_p^n$ unit balls is a cornerstone of asymptotic convex geometry. In the real setting, Ball~\cite{Ball1986} proved that the maximal central hyperplane section of the unit cube $B_\infty^n(\RR)$ has volume $\sqrt{2}$, attained at the two-coordinate diagonal $(1,1,0,\dots,0)/\sqrt{2}$, while Meyer and Pajor~\cite{MeyerPajor1988} established that for $B_p^n(\RR)$ the coordinate hyperplane maximizes section volume for $1 \le p \le 2$ and minimizes it for $p > 2$. For real $B_p^n(\RR)$ with $p \in (2,\infty)$, the maximizing direction depends sensitively on $p$ and $n$: Oleszkiewicz~\cite{Oleszkiewicz2003} showed that for $p$ near $2$ (specifically $2 < p < p_0$) the main diagonal yields larger sections than the two-coordinate diagonal, whereas Eskenazis, Nayar, and Tkocz~\cite{ENT2024} established the resilience of the two-coordinate maximizer for very large $p$ (see also K\"onig and Koldobsky~\cite{KonigKoldobsky2011} for cube sections).
 
 In the complex setting, identify $\CC^n$ with $\RR^{2n}$ via its standard Euclidean structure, and for $p \in (0,\infty)$ define the complex $\ell_p^n$ unit ball
 \[
@@ -65,7 +65,7 @@ A_{n,p}(a) := \frac{\vol_{2n-2}\!\bigl(B_p^n(\CC) \cap a^\perp\bigr)}{\vol_{2n-2
 \end{equation}
 By invariance of $B_p^n(\CC)$ under coordinate permutations and coordinatewise phase rotations, $A_{n,p}(a)$ depends only on the non-increasing rearrangement of $(|a_1|,\dots,|a_n|)$, and $A_{n,p}(e_1) = 1$ for any standard basis vector $e_1$.
 
-Koldobsky and Zymonopoulou~\cite{KoldobskyZymonopoulou2003} extended Meyer and Pajor's theorem to $\CC^n$, proving that $A_{n,p}(a) \le 1$ for all $0 < p \le 2$ and $A_{n,p}(a) \ge 1$ for all $p > 2$. At the endpoint $p = \infty$, Oleszkiewicz and Pe\l{}czy\'nski~\cite{OleszkiewiczPelczynski2000} proved the complex analogue of Ball's cube slicing theorem:
+Koldobsky and Zymonopoulou~\cite{KoldobskyZymonopoulou2003} extended Meyer and Pajor's maximal-section theorem to complex balls $B_p^n(\CC)$ for $0 < p \le 2$ (showing $A_{n,p}(a) \le 1$), while the same Brunn and Minkowski / Meyer and Pajor comparison yields the minimal-section lower bound $A_{n,p}(a) \ge 1$ for $p > 2$ (see also~\cite[Ch.~3]{Koldobsky2005}). At the endpoint $p = \infty$, Oleszkiewicz and Pe\l{}czy\'nski~\cite{OleszkiewiczPelczynski2000} proved the complex analogue of Ball's cube slicing theorem:
 \begin{equation}\label{eq:OP}
 A_{n,\infty}(a) \le 2 \qquad \forall\, n \ge 2,\;\forall\, a \in S_{\CC}^{n-1},
 \end{equation}
@@ -357,7 +357,7 @@ Let $u(x) := \sqrt{x}\,J_1(x)$ and $E(x) := u(x)^2 + \frac{u'(x)^2}{1 - 3/(4x^2)
 \end{lemma}
 
 \begin{proof}
-From Bessel's differential equation $x^2 J_1'' + x J_1' + (x^2 - 1) J_1 = 0$, the function $u(x) = \sqrt{x} J_1(x)$ satisfies $u''(x) + \omega(x) u(x) = 0$ with $\omega(x) := 1 - \frac{3}{4x^2}$. Since $\omega(x) > 0$ and $\omega'(x) = \frac{3}{2x^3} > 0$ on $(\sqrt{3}/2,\infty)$, differentiating $E(x) = u^2 + (u')^2/\omega$ gives
+From Bessel's differential equation $x^2 J_1'' + x J_1' + (x^2 - 1) J_1 = 0$ (see Watson~\cite{Watson1944}), the function $u(x) = \sqrt{x} J_1(x)$ satisfies $u''(x) + \omega(x) u(x) = 0$ with $\omega(x) := 1 - \frac{3}{4x^2}$. Since $\omega(x) > 0$ and $\omega'(x) = \frac{3}{2x^3} > 0$ on $(\sqrt{3}/2,\infty)$, differentiating $E(x) = u^2 + (u')^2/\omega$ gives
 \[
 E'(x) = 2 u u' + \frac{2 u' u''}{\omega} - \frac{(u')^2 \omega'}{\omega^2} = -\frac{3\,u'(x)^2}{2 x^3 (1 - 3/(4x^2))^2} \le 0.
 \]
@@ -631,16 +631,16 @@ p \in (2, 2.03]:\quad & E_2(p) \le \frac{110}{1000}\varepsilon^2, \qquad D_0(p) 
 p \in (2, 2.10]:\quad & D_0(p) \le \frac{85}{1000}\varepsilon^2, \qquad D_2(p) \le \frac{150}{10}\varepsilon^2.
 \end{align*}
 
-Similarly, for the Laplace gain~\eqref{eq:gain-Hp}, Certificate~1 verifies $\partial_q H_q(x) \ge r_{\min}\,H_2'(x)$ for all $x \in (0, 8]$ (via double integration of $-\partial_q g_q(x) - r_{\min}(-\partial_q g_2(x))$ forward from $0$ to $2.50$ and backward from $24$ to $2.50$) with $r_{\min} = \frac{92}{100}$ on $[2, 2.003]$, $r_{\min} = \frac{85}{100}$ on $[2, 2.01]$, and $r_{\min} = \frac{75}{100}$ on $[2, 2.03]$. Since $H_p(x) > 0$ on $(8,\infty)$ and $0 < H_2'(x) \le 3 x e^{-x}$ for $x \ge 8$,~\eqref{eq:gain-Hp} and~\eqref{eq:gain-deriv-2} yield for all $s > 1$:
+Similarly, for the Laplace gain~\eqref{eq:gain-Hp}, Certificate~1 verifies $\partial_q H_q(x) \ge r_{\min}\,H_2'(x)$ for all $x \in (0, 8]$ (via double integration of $-\partial_q g_q(x) - r_{\min}(-\partial_q g_2(x))$ forward from $0$ to $2.50$ and backward from $24$ to $2.50$) with $r_{\min} = \frac{92}{100}$ on $[2, 2.003]$, $r_{\min} = \frac{85}{100}$ on $[2, 2.01]$, and $r_{\min} = \frac{75}{100}$ on $[2, 2.03]$. Since $H_p(x) > 0$ on $(8,\infty)$ and $H_2'(x) > 0$ on $[8,\infty)$ (because $-\partial_q g_2(y) = e^{-y}(\frac{1}{2}y\log y + (\frac{\gamma}{2}-1)y + \frac{1}{2}) > 0$ for all $y \ge 8$),~\eqref{eq:gain-Hp} and~\eqref{eq:gain-deriv-2} yield for all $s > 1$:
 \begin{equation}\label{eq:reg1-gain}
 \frac{s\bigl(1 - L_p(s)\bigr)}{\varepsilon} \ge \frac{r_{\min}}{2}\left(1 - (s-1)\log\frac{s}{s-1}\right) - \frac{s^2}{(s-1)^3}\int_8^\infty e^{-x/(s-1)} H_2'(x)\,dx.
 \end{equation}
-On $s \in (1, 2]$, $\frac{s^2}{(s-1)^3}\int_8^\infty e^{-x/(s-1)} H_2'(x)\,dx \le \frac{1}{10000}$ (since $H_2'(x) = \int_x^\infty (y-x)(-\partial_q g_2(y))\,dy \le 3 x e^{-x}$ for $x \ge 8$ and $8 s/(s-1) \ge 16$). On $s \ge 2$, using $1 - (s-1)\log\frac{s}{s-1} = \sum_{k=1}^\infty \frac{1}{k(k+1)s^k} \ge \frac{1}{2s}$ and noting that with $u = \frac{1}{s-1} \in (0,1]$ one has $(1+u)^3 e^{-8 u} \le 1$, the tail satisfies
+Certificate~1 directly certifies $\int_8^\infty H_2'(x)\,dx = \int_8^\infty \frac{(y-8)^2}{2}(-\partial_q g_2(y))\,dy < \frac{7}{1000}$ via $200$ subintervals on $[8,28]$ plus a $10^{-5}$ tail bound. Setting $u := \frac{1}{s-1} > 0$, we have $\frac{s^2}{(s-1)^3} e^{-8/(s-1)} = (1+u)^2 u e^{-8 u}$: on $s \in (1,2]$ ($u \ge 1$), $(1+u)^2 u e^{-8 u} \le 4 e^{-8}$, whence the tail in~\eqref{eq:reg1-gain} is at most $\frac{7}{1000}\cdot 4 e^{-8} < \frac{1}{10000}$. On $s \ge 2$ ($u \in (0,1]$), using $1 - (s-1)\log\frac{s}{s-1} = \sum_{k=1}^\infty \frac{1}{k(k+1)s^k} \ge \frac{1}{2s}$ and $(1+u)^3 e^{-8 u} \le 1$, the tail satisfies
 \begin{align*}
 \frac{s^2}{(s-1)^3}\int_8^\infty e^{-x/(s-1)} H_2'(x)\,dx &\le \frac{(1+u)^3 e^{-8 u}}{s}\int_8^\infty H_2'(x)\,dx \\
-&\le \frac{1}{s}\int_8^\infty \frac{(y-8)^2}{2}\bigl(-\partial_q g_2(y)\bigr)\,dy < \frac{7}{1000\,s}
+&\le \frac{1}{s}\int_8^\infty \frac{(y-8)^2}{2}\bigl(-\partial_q g_2(y)\bigr)\,dy < \frac{7}{1000\,s}.
 \end{align*}
-(where Certificate~1 directly certifies $\int_8^\infty \frac{(y-8)^2}{2}(-\partial_q g_2(y))\,dy < \frac{7}{1000}$ via $200$ subintervals on $[8,28]$ plus a $10^{-5}$ tail bound). Hence for all $p \in (2, 2.03]$ and all $s \ge 2$,
+Hence for all $p \in (2, 2.03]$ and all $s \ge 2$,
 \begin{equation}\label{eq:reg1-gain-sge2}
 \frac{s\bigl(1 - L_p(s)\bigr)}{\varepsilon} \ge \frac{g_{\mathrm{coeff}}}{s}, \qquad g_{\mathrm{coeff}} := \frac{r_{03}}{4} - \frac{7}{1000} = \frac{75}{400} - \frac{7}{1000} = \frac{1805}{10000}.
 \end{equation}
@@ -742,7 +742,7 @@ For $p \in [10,40]$ and $s_1 = 2.5$, writing $\rho := \max_{\theta \in [0,1]}(1 
 \item On $[0, 1.70]$: $P_9(t;\alpha_{\mathrm{iv}}) > 0$ over $68$ uniform $t$-bins, proving $t_0(p) > 1.70$.
 \item On $[0, 2.00]$: $P_6(t;p) \le e^{-t - c_{\min} t^2}$ (via $t^2$-factored $P_6 - T_7$ on $[0, 0.80]$ and midpoint plus derivative on $[0.80, 2.00]$) and $P_6(2.00;p) < 0$, so the first zero $t_0(p)$ of $\phit_p(2\sqrt{t})$ satisfies $1.70 < t_0(p) < 2.00$ and $0 \le \phit_p(2\sqrt{t}) \le e^{-t - c_{\min} t^2}$ on $[0, t_0(p)]$.
 \item On $[1.70, 3.80]$: $|\phit_p(2\sqrt{t})| \le \frac{16}{100}$ over $105$ uniform $t$-bins via $P_{11} \le \phit_p \le P_{12}$ at $\alpha_m$ plus the universal derivative bounds $|\partial_\alpha \phit| \le \frac{7}{2}$ (Lemma~\ref{lem:lipschitz}(i)) and $|\partial_t \phit| \le 1$ (Lemma~\ref{lem:chebyshev}(ii)).
-\item On $[3.80, \infty)$: by the scale-mixture~\eqref{eq:mixture} split at $R_p = r_0 := \frac{72}{100}$, whenever $t \ge 3.80$ and $p \ge 10$ we have $u r_0 = \frac{2\sqrt{t}\,r_0}{\sqrt{m_2(p)}} \ge \frac{2\sqrt{3.80}\cdot 0.72}{\sqrt{m_2(10)}} > 3.8318 > j_{1,1}$, so $|\varphi_\infty(u R_p)| \le \frac{1325}{10000}$ on $\{R_p \ge r_0\}$ by Lemma~\ref{lem:sonine}(ii), while $\mathbb{P}(R_p < r_0) = \frac{1}{\Gamma(1+2/p)}\int_0^{r_0^p} y^{2/p} e^{-y}\,dy \le \frac{r_0^{p+2}}{\Gamma(1+2/p)} \le \frac{r_0^{12}}{\min_{\alpha \in [0,1/5]}\Gamma(1+\alpha)}$. Hence $|\phit_p(2\sqrt{t})| \le \frac{1325}{10000} + \frac{(72/100)^{12}}{\Gamma_{\min}} < \frac{16}{100}$ for all $t \ge 3.80$.
+\item On $[3.80, \infty)$: since $\Gamma(1+x)$ decreases on $[0, 0.46]$ and $0 \le \alpha \le 2\alpha \le \frac{2}{5} < 0.46$ for all $p \ge 10$,~\eqref{eq:m2-def} gives $m_2(p) = \frac{1}{2}\Gamma(1+2\alpha)/\Gamma(1+\alpha) \le \frac{1}{2}$ for all $p \in [10,\infty]$. Splitting the scale-mixture~\eqref{eq:mixture} at $R_p = r_0 := \frac{72}{100}$, whenever $t \ge 3.80$ and $p \ge 10$ we have $u r_0 = \frac{2\sqrt{t}\,r_0}{\sqrt{m_2(p)}} \ge 2\sqrt{2 \cdot 3.80}\cdot 0.72 > 3.96 > 3.8318 > j_{1,1}$, so $|\varphi_\infty(u R_p)| \le \frac{1325}{10000}$ on $\{R_p \ge r_0\}$ by Lemma~\ref{lem:sonine}(ii), while $\mathbb{P}(R_p < r_0) = \frac{1}{\Gamma(1+2/p)}\int_0^{r_0^p} y^{2/p} e^{-y}\,dy \le \frac{r_0^{p+2}}{\Gamma(1+2/p)} \le \frac{r_0^{12}}{\min_{\alpha \in [0,1/5]}\Gamma(1+\alpha)}$. Hence $|\phit_p(2\sqrt{t})| \le \frac{1325}{10000} + \frac{(72/100)^{12}}{\Gamma_{\min}} < \frac{16}{100}$ for all $t \ge 3.80$.
 \end{itemize}
 Because $t_0(p) > 1.70$, the tail $[t_0(p), \infty)$ is contained in $[1.70, \infty)$, where $|\phit_p(2\sqrt{t})| \le \frac{16}{100}$. Combining the main lobe (Lemma~\ref{lem:mills}) and the tail ($\int_{t_0}^\infty |\phit_p|^s\,dt \le (\frac{16}{100})^{s-2}\int_0^\infty \phit_p^2\,dt \le \frac{1}{2}(\frac{16}{100})^{s-2}$ since $\Psi_p(2) \le 1$) gives for all $s \ge 4.5$:
 \[
@@ -822,8 +822,8 @@ The repository contains the following five verification layers:
 \bibitem{Ball1986}
 K.~Ball, \emph{Cube slicing in $\RR^n$}, Proc. Amer. Math. Soc. \textbf{97} (1986), 465--473.
 
-\bibitem{ENT2018}
-A.~Eskenazis, P.~Nayar, and T.~Tkocz, \emph{Gaussian mixtures: entropy and geometric inequalities}, Ann. Probab. \textbf{46} (2018), 2908--2945.
+\bibitem{ENT2024}
+A.~Eskenazis, P.~Nayar, and T.~Tkocz, \emph{Resilience of cube slicing in $\ell_p$}, Duke Math. J. \textbf{173} (2024), no.~17.
 
 \bibitem{FLINT}
 The FLINT team, \emph{FLINT: Fast Library for Number Theory}, Version 3.x / \texttt{python-flint} (incorporating Arb ball arithmetic), \url{https://flintlib.org/}.

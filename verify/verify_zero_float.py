@@ -910,7 +910,9 @@ def cert_3_large_p():
             assert p11m - h - eps_a >= Q(-16, 100) and p12m + h + eps_a <= Q(16, 100), (
                 f"III-c bridge a={a_iv}, tm={tm}: [{p11m-h-eps_a}, {p12m+h+eps_a}]"
             )
-    assert arb(2) * Q(380, 100).sqrt() * Q(72, 100) / m2_fn(arb(10)).sqrt() > Q(38318, 10000)
+    # Since Gamma(1+x) decreases on [0, 0.46] and 0 <= alpha <= 2*alpha <= 0.40 for p >= 10,
+    # m2(p) = (1/2) * Gamma(1+2*alpha)/Gamma(1+alpha) <= 1/2 for ALL p in [10, inf]!
+    assert arb(2) * Q(380, 100).sqrt() * Q(72, 100) / Q(1, 2).sqrt() > Q(38318, 10000)
     g_min = (arb(1) + arb(0).union(Q(1, 5))).gamma()
     assert Q(1325, 10000) + (Q(72, 100) ** 12) / g_min < Q(16, 100)
     s45 = Q(45, 10)
